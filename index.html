@@ -149,6 +149,9 @@ const BOARDS=[
  {id:"mon",name:"월간활동일정",icon:"📅",who:"진행 센터장",desc:"센터장 월간 활동·회의·행사 일정 (권역별)",calendar:true,regions:["대전권","청주권","천안권"]}
 ];
 const STAT=["예정","진행중","완료"];
+const DEF_REGIONS=["대전권","청주권","천안권"],REG_COL=["#fff4b8","#d9f0d0","#bfe6f7"];
+let regEdit=false;
+function applyRegions(){const s=settings["mon-regions"]?.trainees;BOARDS.find(b=>b.id==="mon").regions=Array.isArray(s)&&s.length===3?s.slice():DEF_REGIONS.slice()}
 let items=[],settings={},cur="home",editing=null,dlgB=null,calMonth=new Date(),filter="";
 const ymKey=()=>`${calMonth.getFullYear()}-${String(calMonth.getMonth()+1).padStart(2,"0")}`;
 const L=i=>i.kind==="escort"?`${i.who} ← 동행 ${i.escort||"미정"}`:i.kind==="edu"?`${i.time?i.time+" ":""}${i.title}${i.lecturer?" ("+i.lecturer+")":""}`:i.title;
@@ -217,13 +220,17 @@ function renderBoard(b){
   let l=all.filter(i=>!filter||(b.regions?(i.region===filter||i.region==="전체"):i.who===filter)).sort((a,c)=>a.date.localeCompare(c.date)||(a.title||"").localeCompare(c.title||""));
   const done=all.filter(i=>i.status==="완료").length,p=all.length?Math.round(done/all.length*100):0;
   let h=`<div class="toolbar"><button class="btn" id="add">＋ 일정 추가</button>
-    <select id="flt" style="width:auto"><option value="">${b.regions?"전체 권역":"전체 "+b.who}</option>${whos.map(w=>`<option ${w===filter?"selected":""}>${esc(w)}</option>`).join("")}</select>
+    <select id="flt" style="width:auto"><option value="">${b.regions?"전체 권역":"전체 "+b.who}</option>${whos.map(w=>`<option ${w===filter?"selected":""}>${esc(w)}</option>`).join("")}</select>${b.regions?`<button class="btn ghost" id="regBtn" type="button">✏️ 권역 이름 수정</button>`:""}
     <span class="sp"></span></div>`;
   if(b.lanes||b.id==="stf")h+=`<div class="card trn" style="margin-bottom:14px"><b>👥 ${calMonth.getMonth()+1}월 ${esc(b.who)}</b><input id="trnIn" value="${esc(trainees(b.id).join(", "))}" placeholder="이름을 쉼표(,)로 구분"><button class="btn" id="trnSave">대상자 저장</button><span class="mute">달마다 따로 저장됩니다. 달력의 ${b.lanes?"칸 구분(색)이":"줄 이름이"} 이 순서를 따릅니다.</span></div>`;
-  if(b.regions)h+=`<div class="legend" style="margin-bottom:8px"><span style="background:#fff4b8">대전권</span><span style="background:#d9f0d0">청주권</span><span style="background:#bfe6f7">천안권</span><span style="background:#fde3e3;color:#c00">전체(공통)</span></div>`;
+  if(b.regions&&regEdit)h+=`<div class="card trn" style="margin-bottom:12px"><b>✏️ 권역 이름 수정</b>${b.regions.map((r,k)=>`<span style="background:${REG_COL[k]};padding:2px 8px;border-radius:99px;font-size:12px">${k+1}</span><input data-rn="${k}" value="${esc(r)}" style="width:130px">`).join("")}<button class="btn" id="regSave" type="button">저장</button><button class="btn ghost" id="regCancel" type="button">취소</button><span class="mute">이름을 바꾸면 이미 등록된 일정도 새 이름으로 함께 바뀝니다. 「전체」는 공통 일정용이라 권역 이름으로 쓸 수 없습니다.</span></div>`;
+  if(b.regions)h+=`<div class="legend" style="margin-bottom:8px">${b.regions.map((r,k)=>`<span style="background:${REG_COL[k]}">${esc(r)}</span>`).join("")}<span style="background:#fde3e3;color:#c00">전체(공통)</span></div>`;
   if(b.calendar) h+=calendar(l,b);
   $("#main").innerHTML=h;
   $("#add").onclick=()=>openDlg(b);
+  if($("#regBtn"))$("#regBtn").onclick=()=>{regEdit=!regEdit;renderBoard(b)};
+  if($("#regCancel"))$("#regCancel").onclick=()=>{regEdit=false;renderBoard(b)};
+  if($("#regSave"))$("#regSave").onclick=()=>saveRegions(b);
   if($("#trnSave"))$("#trnSave").onclick=async()=>{
     const t=$("#trnIn").value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
     await saveTrainees(t);
@@ -395,6 +402,23 @@ async function remove(id){
   const {error}=await sb.from("items").delete().eq("id",id);
   if(error){$("#status").textContent="(삭제 실패: "+error.message+")";load()}
 }
+async function saveRegions(b){
+  const old=b.regions.slice(),nw=[...document.querySelectorAll("[data-rn]")].map(x=>x.value.trim());
+  if(nw.some(x=>!x)){alert("권역 이름을 모두 입력해 주세요.");return}
+  if(nw.includes("전체")){alert("「전체」는 공통 일정용 이름이라 권역 이름으로 쓸 수 없습니다.");return}
+  if(new Set(nw).size!==nw.length){alert("권역 이름이 서로 같을 수 없습니다.");return}
+  if(nw.every((x,k)=>x===old[k])){regEdit=false;renderBoard(b);return}
+  const ch=old.map((o,k)=>({o,n:nw[k]})).filter(x=>x.o!==x.n);
+  const byNew=new Map();
+  items.forEach(i=>{if(i.board!=="mon")return;const k=old.indexOf(i.region);if(k>=0&&old[k]!==nw[k]){(byNew.get(nw[k])||byNew.set(nw[k],[]).get(nw[k])).push(i.id);i.region=nw[k]}});
+  if(ch.some(x=>x.o===filter))filter="";
+  settings["mon-regions"]={id:"mon-regions",trainees:nw};applyRegions();regEdit=false;render();
+  try{
+    for(const [n,ids] of byNew){for(let a=0;a<ids.length;a+=200){const r=await sb.from("items").update({region:n}).in("id",ids.slice(a,a+200));if(r.error)throw r.error}}
+    const r2=await sb.from("settings").upsert({id:"mon-regions",trainees:nw});if(r2.error)throw r2.error;
+    flash("권역 이름을 바꿨습니다");
+  }catch(e){$("#status").textContent="(권역 이름 저장 실패: "+(e.message||e)+")";load()}
+}
 async function saveTrainees(t){
   const id=cur+"-"+ymKey();
   settings[id]={id,trainees:t};render();
@@ -405,7 +429,7 @@ async function load(){
   const [a,b]=await Promise.all([sb.from("items").select("*").limit(5000),sb.from("settings").select("*")]);
   if(a.error){$("#status").textContent="(불러오기 실패: "+a.error.message+")";return}
   items=(a.data||[]).filter(i=>i.date&&i.board);
-  settings={};(b.data||[]).forEach(d=>settings[d.id]=d);
+  settings={};(b.data||[]).forEach(d=>settings[d.id]=d);applyRegions();
   $("#status").textContent="(실시간 공유 중)";
   if(!$("#dlg").open)render();
 }
