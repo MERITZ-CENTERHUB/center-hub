@@ -68,6 +68,10 @@ select,input,textarea{font-family:inherit;font-size:13px;padding:7px 9px;border:
 .legend{display:flex;gap:6px;font-size:11px}.legend span{padding:2px 8px;border-radius:99px}
 .cal .ev.etc{background:#fde3e3;color:#c00;text-align:center}
 
+.cal .ev{font-weight:800;font-size:13px;line-height:1.35}.cal .ev small{font-weight:700;font-size:12px}.cal .ev b{font-weight:900}.cal .dh,.cal .n{font-size:13px}.cal.rg .lb{font-size:14px}
+.cal .ev,.cal .lb,.cal .h,.cal .dh,.cal .n{-webkit-font-smoothing:antialiased}.bx .cal .ev,.bx .cal .lb,.bx .cal .h,.bx .cal .dh,.bx .cal .n{text-shadow:.45px 0 0 currentColor,-.45px 0 0 currentColor}.cal .n,.cal .dh{color:#222;font-weight:800}.cal .h{font-weight:800}.cal.rg .lb{font-weight:800}
+.cal .ev.l0{color:#10294a}.cal .ev.l1{color:#1f4a0c}.cal .ev.l2{color:#4a1b52}.cal .ev.edu,.cal .ev.r0{color:#3d3000}.cal .ev.r1{color:#17420f}.cal .ev.r2{color:#08364d}
+.cal .ev.etc,.cal .ev.rall{font-weight:800}
 .trn{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .trn input{width:240px}
 .grp{display:none}.grp.on{display:block}
@@ -268,7 +272,7 @@ async function exportImg(b,mode){
   if(!window.html2canvas){flash("이미지 기능을 불러오지 못했습니다");return}
   try{
     flash("이미지 만드는 중…");
-    const cv=await html2canvas(el,{scale:2,backgroundColor:"#ffffff",useCORS:true});
+    const cv=await html2canvas(el,{scale:3,backgroundColor:"#ffffff",useCORS:true,onclone:(d,c)=>{c.classList.add("bx")}});
     const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
     if(mode==="save"){
       const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${b.name}_${ymKey()}.png`;
