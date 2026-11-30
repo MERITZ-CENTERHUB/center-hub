@@ -75,6 +75,7 @@ td.ok{background:var(--grns)}td.ok .fg{background:var(--grn)}
     <button class="b p" id="upP">📥 진척 올리기 (매핑지사실적 엑셀)</button>
     <button class="b" id="upT">🎯 목표 올리기 (스팟시상 타겟 엑셀)</button>
     <button class="b" data-img="save">🖼 이미지 저장</button><button class="b" data-img="copy">📋 이미지 복사</button>
+    <button class="b" data-img="oksave" title="목표 100% 이상 달성한 매니저만 이미지로">🏆 달성자 이미지 저장</button><button class="b" data-img="okcopy">🏆 달성자 이미지 복사</button>
     <input type="file" id="xf" accept=".xlsx,.xls,.csv" hidden>
   </div>
   <div class="mu" id="meta"></div>
@@ -82,7 +83,7 @@ td.ok{background:var(--grns)}td.ok .fg{background:var(--grn)}
   <div class="card bar">
     <input type="text" id="q" placeholder="매니저 이름·코드 검색">
     <select id="view"><option value="branch">지점별 보기</option><option value="rate">달성율 높은 순</option><option value="short">부족금액 큰 순</option></select>
-    <span id="brs" class="bar" style="gap:6px"></span>
+    <button class="pill" id="okTog" type="button">🏆 달성자만 보기</button><span id="brs" class="bar" style="gap:6px"></span>
   </div>
   <div class="card" style="overflow-x:auto"><div class="sheet" id="sheet"><div class="empty">불러오는 중…</div></div></div>
   <div class="mu">달성율 = 진척 ÷ 목표 · 부족금액 = 목표 − 진척 (목표를 넘으면 0) · 진척은 매니저 코드 기준 매핑지사실적 금액입니다 · 시상이 새로 열리면 「＋ 새 시상」을 만들고 타겟 엑셀의 「26~27일 목표」 같은 목표 열을 올려 주세요. 진척은 로그인한 누구나 올릴 수 있습니다.</div>
@@ -97,7 +98,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const f=n=>Math.round(n).toLocaleString("ko-KR");
 const bnum=b=>parseInt((b||"").replace(/\D/g,""))||0;
 const cl=s=>String(s??"").replace(/\s+/g,"").trim();
-let sb,me="",camps=[],cid="",DATA=[],sel=new Set(),loaded=false;
+let sb,me="",camps=[],cid="",DATA=[],sel=new Set(),loaded=false,okOnly=false;
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2800)}
 const rate=(t,p)=>t>0?p/t:0;
 const sums=l=>{const t=l.reduce((s,r)=>s+r.t,0),p=l.reduce((s,r)=>s+r.p,0);return{t,p,r:rate(t,p),s:Math.max(t-p,0),ok:l.filter(r=>r.t>0&&r.p>=r.t).length,n:l.length}};
@@ -114,7 +115,8 @@ function render(){
   [...sel].forEach(b=>{if(!brs.includes(b))sel.delete(b)});
   $("#brs").innerHTML=brs.length?`<span class="mu">지점</span><button class="pill ${sel.size?"":"on"}" data-b="전체">전체</button>`+brs.map(b=>`<button class="pill ${sel.has(b)?"on":""}" data-b="${esc(b)}">${bnum(b)}지점</button>`).join(""):"";
   const kw=$("#q").value.trim(),view=$("#view").value;
-  const vis=DATA.filter(r=>(!sel.size||sel.has(r.b))&&(!kw||r.n.includes(kw)||r.c.includes(kw)));
+  const vis=DATA.filter(r=>(!sel.size||sel.has(r.b))&&(!kw||r.n.includes(kw)||r.c.includes(kw))&&(!okOnly||(r.t>0&&r.p>=r.t)));
+  $("#okTog").classList.toggle("on",okOnly);
   const S=sums(vis);
   $("#kpis").innerHTML=c&&DATA.length?`<div class="kpi"><div class="l">목표 합계</div><div class="v">${f(S.t)}<span class="u"> 원</span></div></div>
    <div class="kpi"><div class="l">현재 진척</div><div class="v">${f(S.p)}<span class="u"> 원</span></div></div>
@@ -123,7 +125,7 @@ function render(){
    <div class="kpi"><div class="l">목표 달성 매니저</div><div class="v">${S.ok}<span class="u"> / ${S.n}명</span></div></div>`:"";
   if(!c){$("#sheet").innerHTML=`<div class="empty">스팟시상이 아직 없습니다.<br><b>＋ 새 시상</b>을 눌러 이름을 정한 뒤 <b>목표 올리기</b>로 타겟 엑셀을 올려 주세요.</div>`;return}
   if(!DATA.length){$("#sheet").innerHTML=`<div class="empty">「${esc(c.name)}」에 목표가 아직 없습니다.<br><b>🎯 목표 올리기</b>로 스팟시상 타겟 엑셀을 올려 주세요.</div>`;return}
-  let h=`<div class="title"><i></i>${esc(c.name)}</div><div class="date">충청GA본부 · 목표 대비 현재 진척 (매핑지사실적 기준)${c.perf_at?" · "+stamp(c.perf_at)+" 기준":""}</div>
+  let h=`<div class="title"><i></i>${esc(c.name)}${okOnly?` — 목표 달성자 ${S.n}명`:""}</div><div class="date">충청GA본부 · 목표 대비 현재 진척 (매핑지사실적 기준)${c.perf_at?" · "+stamp(c.perf_at)+" 기준":""}</div>
 <table><thead><tr><th>지점명</th><th>지점장</th><th>매니저</th><th>직책</th><th>목표</th><th>진척</th><th>달성율</th><th>부족금액</th><th>달성</th></tr></thead><tbody>`;
   const row=r=>{const x=rate(r.t,r.p),ok=r.t>0&&r.p>=r.t;return `<tr><td class="l">${esc(r.b)}</td><td>${esc(r.h)}</td><td class="l"><b>${esc(r.n)}</b></td><td>${esc(r.g)}</td><td class="n">${f(r.t)}</td><td class="n">${f(r.p)}</td>${rateCell(x)}<td class="n ${ok?"":"short"}">${ok?"-":f(r.t-r.p)}</td><td class="${ok?"chk":""}">${ok?"✔":""}</td></tr>`};
   if(!vis.length)h+=`<tr><td colspan="9" class="empty">조건에 맞는 매니저가 없습니다.</td></tr>`;
@@ -134,7 +136,7 @@ function render(){
   }else{
     const l=[...vis].sort(view==="rate"?(a,c)=>rate(c.t,c.p)-rate(a.t,a.p):(a,c)=>Math.max(c.t-c.p,0)-Math.max(a.t-a.p,0));l.forEach(r=>h+=row(r));
   }
-  h+=`<tr class="tot"><td class="l" colspan="3">${sel.size||kw?"선택 합계":"본부 합계"}</td><td>${S.n}명</td><td class="n">${f(S.t)}</td><td class="n">${f(S.p)}</td><td>${(S.r*100).toFixed(1)}%</td><td class="n">${f(S.s)}</td><td>${S.ok}/${S.n}</td></tr></tbody></table>`;
+  h+=`<tr class="tot"><td class="l" colspan="3">${okOnly?"달성자 합계":sel.size||kw?"선택 합계":"본부 합계"}</td><td>${S.n}명</td><td class="n">${f(S.t)}</td><td class="n">${f(S.p)}</td><td>${(S.r*100).toFixed(1)}%</td><td class="n">${f(S.s)}</td><td>${S.ok}/${S.n}</td></tr></tbody></table>`;
   $("#sheet").innerHTML=h;
 }
 
@@ -162,7 +164,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-b]");if(b){const v=b.dataset.b;if(v==="전체")sel.clear();else if(sel.has(v))sel.delete(v);else sel.add(v);render();return}
   const im=e.target.closest("[data-img]");if(im)exportImg(im.dataset.img);
 });
-$("#q").oninput=render;$("#view").onchange=render;
+$("#okTog").onclick=()=>{okOnly=!okOnly;render()};$("#q").oninput=render;$("#view").onchange=render;
 
 /* ---- 시상 만들기 / 이름 변경 / 삭제 ---- */
 $("#newC").onclick=async()=>{
@@ -243,13 +245,21 @@ $("#xf").onchange=async e=>{
 
 /* ---- 이미지 ---- */
 async function exportImg(mode){
+  const ok=mode.startsWith("ok"),prevOk=okOnly;mode=mode.replace(/^ok/,"");
+  if(ok){
+    if(!DATA.some(r=>r.t>0&&r.p>=r.t)){toast("목표 100% 이상 달성한 매니저가 아직 없습니다");return}
+    okOnly=true;render();await new Promise(r=>setTimeout(r,50));
+  }
+  try{await exportImg2(mode,ok)}finally{if(ok){okOnly=prevOk;render()}}
+}
+async function exportImg2(mode,ok){
   const el=$("#sheet");if(!window.html2canvas){toast("이미지 도구를 불러오지 못했습니다.");return}
   toast("이미지 만드는 중…");
   try{
     const w=Math.ceil(el.scrollWidth),h=Math.ceil(el.scrollHeight);
     const cv=await html2canvas(el,{scale:2,backgroundColor:"#ffffff",width:w,height:h,windowWidth:Math.max(w+80,1200),windowHeight:Math.max(document.documentElement.scrollHeight,h)+80,onclone:(d,c)=>{c.style.overflow="visible";c.style.maxWidth="none"}});
     const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
-    if(mode==="save"){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`스팟시상_${(cur()?.name||"").replace(/[\\/:*?"<>|]/g,"")}${sel.size?"_"+[...sel].map(bnum).sort((x,y)=>x-y).join("-")+"지점":""}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("이미지를 저장했습니다")}
+    if(mode==="save"){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`스팟시상_${(cur()?.name||"").replace(/[\\/:*?"<>|]/g,"")}${ok?"_달성자":""}${sel.size?"_"+[...sel].map(bnum).sort((x,y)=>x-y).join("-")+"지점":""}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast("이미지를 저장했습니다")}
     else{await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);toast("이미지를 복사했습니다. 붙여넣기(Ctrl+V) 하세요")}
   }catch(e){toast(mode==="copy"?"복사하지 못했습니다. 이미지 저장을 사용해 주세요.":"이미지를 만들지 못했습니다.")}
 }
