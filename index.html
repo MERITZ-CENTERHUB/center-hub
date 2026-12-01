@@ -68,6 +68,7 @@ select,input,textarea{font-family:inherit;font-size:13px;padding:7px 9px;border:
 .legend{display:flex;gap:6px;font-size:11px}.legend span{padding:2px 8px;border-radius:99px}
 .cal .ev.etc{background:#fde3e3;color:#c00;text-align:center}
 
+.clr{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #bbb;cursor:pointer;padding:0;display:inline-block;overflow:hidden}.clr.on{box-shadow:0 0 0 2px #c8281e}
 .cal .ev{font-weight:800;font-size:13px;line-height:1.35}.cal .ev small{font-weight:700;font-size:12px}.cal .ev b{font-weight:900}.cal .dh,.cal .n{font-size:13px}.cal.rg .lb{font-size:14px}
 .cal .ev,.cal .lb,.cal .h,.cal .dh,.cal .n{-webkit-font-smoothing:antialiased}.bx .cal .ev,.bx .cal .lb,.bx .cal .h,.bx .cal .dh,.bx .cal .n{text-shadow:.45px 0 0 currentColor,-.45px 0 0 currentColor}.cal .n,.cal .dh{color:#222;font-weight:800}.cal .h{font-weight:800}.cal.rg .lb{font-weight:800}
 .cal .ev.l0{color:#10294a}.cal .ev.l1{color:#1f4a0c}.cal .ev.l2{color:#4a1b52}.cal .ev.edu,.cal .ev.r0{color:#3d3000}.cal .ev.r1{color:#17420f}.cal .ev.r2{color:#08364d}
@@ -131,7 +132,7 @@ dialog label{display:block;margin:10px 0 4px;font-size:12px;color:var(--mute)}
   <div id="gen">
   <div id="regRow" style="display:none"><label>권역</label><select id="fReg"></select></div>
   <label>일정/교육 내용</label><input id="fTitle" placeholder="예: 고객 응대 롤플레이">
-  <label id="fWhoL">담당자</label><input id="fWho"><datalist id="dlWho"></datalist>
+  <label id="fWhoL">담당자</label><input id="fWho"><select id="fWhoSel" style="display:none"></select><datalist id="dlWho"></datalist>
   <div id="extra"></div>
   </div>
   <div id="mgrf" style="display:none">
@@ -142,17 +143,24 @@ dialog label{display:block;margin:10px 0 4px;font-size:12px;color:var(--mute)}
     <div class="grp" id="g-etc"><label>내용</label><input id="mEtc" placeholder="예: 전략회의"></div>
   </div>
   <select id="fStatus" hidden><option>예정</option><option>진행중</option><option>완료</option></select>
-  <label>메모</label><textarea id="fMemo" rows="3"></textarea>
+  <label>색상 <span class="mute" style="font-weight:400">(달력에 표시되는 색 · 선택하지 않으면 기본색)</span></label>
+  <div id="clrRow" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"></div><input type="hidden" id="fColor">
+  <div id="memoRow"><label>메모</label><textarea id="fMemo" rows="3"></textarea></div>
   <div class="foot"><button class="btn ghost" id="fDel" type="button" style="margin-right:auto;color:#c00">삭제</button><button class="btn ghost ghost" id="fCancel" type="button">취소</button><button class="btn" id="fSave" type="button">저장</button></div>
 </dialog>
 
 <script>
 const BOARDS=[
  {id:"mgr",name:"신입지점장 OJT",icon:"🧑‍💼",who:"신입지점장",desc:"신입지점장 교육·동행 일정과 이수 현황",calendar:true,lanes:true},
- {id:"stf",name:"신입매니저 OJT",icon:"🧑‍🎓",who:"신입매니저",desc:"신입매니저 교육·동행 일정과 이수 현황",calendar:true,extra:[{k:"branch",l:"지점"},{k:"trainer",l:"교육담당 센터장"},{k:"escort",l:"현장동반 매니저"}]},
- {id:"mon",name:"월간활동일정",icon:"📅",who:"진행 센터장",desc:"센터장 월간 활동·회의·행사 일정 (권역별)",calendar:true,regions:["대전권","청주권","천안권"]}
+ {id:"stf",name:"신입매니저 OJT",icon:"🧑‍🎓",who:"신입매니저",desc:"신입매니저 교육·동행 일정과 이수 현황",calendar:true,whoLanes:true,minimal:true,allOpt:true,extra:[{k:"branch",l:"지점"},{k:"trainer",l:"교육담당 센터장"}]},
+ {id:"mon",name:"월간활동일정",icon:"📅",who:"진행 센터장",desc:"센터장 월간 활동·회의·행사 일정 (권역별)",calendar:true,regions:["대전권","청주권","천안권"]},
+ {id:"cedu",name:"센터장 월간교육일정",icon:"🎓",who:"대상자",desc:"센터장 월간 교육 일정 (대상자별)",calendar:true,whoLanes:true,minimal:true},
+ {id:"aedu",name:"AM 월간교육일정",icon:"🎓",who:"대상자",desc:"AM 월간 교육 일정 (대상자별)",calendar:true,whoLanes:true,minimal:true}
 ];
 const STAT=["예정","진행중","완료"];
+const PALETTE=[["#fff4b8","노랑"],["#ffd9b3","주황"],["#fbb8b0","빨강"],["#fde3e3","분홍"],["#f3e1f5","보라"],["#bfe6f7","하늘"],["#dce6f2","파랑"],["#d9f0d0","연두"],["#a8dfc0","초록"],["#e5e5e5","회색"]];
+function txtOn(c){const m=/^#?([0-9a-f]{6})$/i.exec(c||"");if(!m)return"#111";const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?"#111":"#fff"}
+const cst=i=>i.color?` style="background:${esc(i.color)};color:${txtOn(i.color)}"`:"";
 const DEF_REGIONS=["대전권","청주권","천안권"],REG_COL=["#fff4b8","#d9f0d0","#bfe6f7"];
 let regEdit=false;
 function applyRegions(){const s=settings["mon-regions"]?.trainees;BOARDS.find(b=>b.id==="mon").regions=Array.isArray(s)&&s.length===3?s.slice():DEF_REGIONS.slice()}
@@ -168,13 +176,13 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const today=()=>new Date().toISOString().slice(0,10);
 
 const DEFS={
- mgr:{b:"mgr"},stf:{b:"stf"},mon:{b:"mon"},
+ mgr:{b:"mgr"},stf:{b:"stf"},mon:{b:"mon"},cedu:{b:"cedu"},aedu:{b:"aedu"},
  coaching:{name:"📝 매니저코칭노트",href:"coaching.html",desc:"매니저별 일자·방식·코칭내용 기록 (로그인한 센터장 모두가 같은 기록 조회)",nocoach:true},
  goal:{name:"🎯 매니저목표진척",href:"goal.html",desc:"지점·지점장·매니저별 케어메이트/10만/20만 목표와 진척 현황"},
  golden:{name:"🏅 본부골든룰",href:"golden.html",desc:"날짜별 출근알리기·가계약·매핑실적과 정보공유 체크"},
  spot:{name:"🎁 매니저스팟시상",href:"spot.html",desc:"스팟시상별 매니저 목표 대비 진척·달성율·부족금액"}
 };
-const DEF_ORDER=["mgr","stf","mon","coaching","goal","golden","spot"];
+const DEF_ORDER=["mgr","stf","mon","cedu","aedu","coaching","goal","golden","spot"];
 let reorder=false,ordDraft=[];
 const isAdmin=()=>me==="김미송";   // 관리자(김미송 계정)만 순서 변경 가능
 function order(){const s=settings["home-order"]?.trainees,o=(Array.isArray(s)?s:[]).filter(k=>DEF_ORDER.includes(k));return o.concat(DEF_ORDER.filter(k=>!o.includes(k)))}
@@ -226,7 +234,7 @@ function renderBoard(b){
   let h=`<div class="toolbar"><button class="btn" id="add">＋ 일정 추가</button>
     <select id="flt" style="width:auto"><option value="">${b.regions?"전체 권역":"전체 "+b.who}</option>${whos.map(w=>`<option ${w===filter?"selected":""}>${esc(w)}</option>`).join("")}</select>${b.regions?`<button class="btn ghost" id="regBtn" type="button">✏️ 권역 이름 수정</button>`:""}
     <span class="sp"></span></div>`;
-  if(b.lanes||b.id==="stf")h+=`<div class="card trn" style="margin-bottom:14px"><b>👥 ${calMonth.getMonth()+1}월 ${esc(b.who)}</b><input id="trnIn" value="${esc(trainees(b.id).join(", "))}" placeholder="이름을 쉼표(,)로 구분"><button class="btn" id="trnSave">대상자 저장</button><span class="mute">달마다 따로 저장됩니다. 달력의 ${b.lanes?"칸 구분(색)이":"줄 이름이"} 이 순서를 따릅니다.</span></div>`;
+  if(b.lanes||b.whoLanes)h+=`<div class="card trn" style="margin-bottom:14px"><b>👥 ${calMonth.getMonth()+1}월 ${esc(b.who)}</b><input id="trnIn" value="${esc(trainees(b.id).join(", "))}" placeholder="이름을 쉼표(,)로 구분"><button class="btn" id="trnSave">대상자 저장</button><span class="mute">달마다 따로 저장됩니다. 달력의 ${b.lanes?"칸 구분(색)이":"줄 이름이"} 이 순서를 따릅니다.</span></div>`;
   if(b.regions&&regEdit)h+=`<div class="card trn" style="margin-bottom:12px"><b>✏️ 권역 이름 수정</b>${b.regions.map((r,k)=>`<span style="background:${REG_COL[k]};padding:2px 8px;border-radius:99px;font-size:12px">${k+1}</span><input data-rn="${k}" value="${esc(r)}" style="width:130px">`).join("")}<button class="btn" id="regSave" type="button">저장</button><button class="btn ghost" id="regCancel" type="button">취소</button><span class="mute">이름을 바꾸면 이미 등록된 일정도 새 이름으로 함께 바뀝니다. 「전체」는 공통 일정용이라 권역 이름으로 쓸 수 없습니다.</span></div>`;
   if(b.regions)h+=`<div class="legend" style="margin-bottom:8px">${b.regions.map((r,k)=>`<span style="background:${REG_COL[k]}">${esc(r)}</span>`).join("")}<span style="background:#fde3e3;color:#c00">전체(공통)</span></div>`;
   if(b.calendar) h+=calendar(l,b);
@@ -287,7 +295,7 @@ async function exportImg(b,mode){
 function regCal(l,b){
   const y=calMonth.getFullYear(),m=calMonth.getMonth(),days=new Date(y,m+1,0).getDate(),pad=n=>String(n).padStart(2,"0");
   const ym0=`${calMonth.getFullYear()}-${String(calMonth.getMonth()+1).padStart(2,"0")}`,we=l.some(i=>(i.date||"").startsWith(ym0)&&[0,6].includes(new Date(i.date+"T00:00").getDay())),nd=we?7:5;const ds=d=>`${y}-${pad(m+1)}-${pad(d)}`,off=(new Date(y,m,1).getDay()+6)%7;
-  const ev=(i,cls)=>`<div class="ev w ${cls}" data-ed="${i.id}" title="${esc(i.region)}">${esc(i.title)}${i.who?"<br>("+esc(i.who)+")":""}${i.memo?"<br><small>"+esc(i.memo)+"</small>":""}</div>`;
+  const ev=(i,cls)=>`<div class="ev w ${cls}"${cst(i)} data-ed="${i.id}" title="${esc(i.region)}">${esc(i.title)}${i.who?"<br>("+esc(i.who)+")":""}${i.memo?"<br><small>"+esc(i.memo)+"</small>":""}</div>`;
   let c=`<div class="card" id="calCard">${calBar(b,y,m)}<div class="cal rg${we?"":" wk5"}"><div class="h">권역</div>${"월화수목금토일".slice(0,nd).split("").map(d=>`<div class="h">${d}</div>`).join("")}`;
   const row=(label,lc,reg,wd,cls)=>`<div class="lb ${lc}">${label}</div>`+wd.map(d=>d>=1&&d<=days
     ?`<div data-day="${ds(d)}" data-reg="${reg}" style="cursor:pointer${ds(d)===today()?";background:#fffbe6":""}">${l.filter(i=>i.date===ds(d)&&i.region===reg).map(i=>ev(i,cls)).join("")}</div>`:`<div></div>`).join("");
@@ -302,7 +310,7 @@ function regCal(l,b){
 function laneCal(l,b){
   const y=calMonth.getFullYear(),m=calMonth.getMonth(),days=new Date(y,m+1,0).getDate(),pad=n=>String(n).padStart(2,"0");
   const ds=d=>`${y}-${pad(m+1)}-${pad(d)}`;const ym0=`${calMonth.getFullYear()}-${String(calMonth.getMonth()+1).padStart(2,"0")}`,we=l.some(i=>(i.date||"").startsWith(ym0)&&[0,6].includes(new Date(i.date+"T00:00").getDay())),nd=we?7:5;const off=we?new Date(y,m,1).getDay():(new Date(y,m,1).getDay()+6)%7,tr=trainees();
-  const ev=(i,cls,h)=>`<div class="ev w ${cls}" data-ed="${i.id}">${h}</div>`;
+  const ev=(i,cls,h)=>`<div class="ev w ${cls}"${cst(i)} data-ed="${i.id}">${h}</div>`;
   let c=`<div class="card" id="calCard">${calBar(b,y,m)}<div class="cal rg${we?" sun":" wk5"}"><div class="h">구분</div>${(we?"일월화수목금토":"월화수목금").split("").map(d=>`<div class="h">${d}</div>`).join("")}`;
   const row=(label,lc,key,wd,f)=>`<div class="lb ${lc}">${label}</div>`+wd.map(d=>d>=1&&d<=days
     ?`<div data-day="${ds(d)}" data-reg="${esc(key)}" style="cursor:pointer${ds(d)===today()?";background:#fffbe6":""}">${f(l.filter(i=>i.date===ds(d)))}</div>`:`<div></div>`).join("");
@@ -320,21 +328,21 @@ function whoCal(l,b){
   const ds=d=>`${y}-${pad(m+1)}-${pad(d)}`,ym=`${y}-${pad(m+1)}`;
   const ym0=`${calMonth.getFullYear()}-${String(calMonth.getMonth()+1).padStart(2,"0")}`,we=l.some(i=>(i.date||"").startsWith(ym0)&&[0,6].includes(new Date(i.date+"T00:00").getDay())),nd=we?7:5;const off=we?new Date(y,m,1).getDay():(new Date(y,m,1).getDay()+6)%7;
   const mon=l.filter(i=>(i.date||"").startsWith(ym));
-  const tl=trainees("stf"),names=tl.concat([...new Set(mon.map(i=>i.who||"").filter(Boolean))].filter(n=>!tl.includes(n)).sort((a,z)=>a.localeCompare(z,"ko")));
-  const rows=names.concat(mon.some(i=>!i.who)||!names.length?[""]:[]);
-  const ev=(i,k)=>`<div class="ev w l${k%3}" data-ed="${i.id}">${esc(i.title)}${i.branch?"<br><small>지점 "+esc(i.branch)+"</small>":""}${i.trainer?"<br><small>담당 "+esc(i.trainer)+"</small>":""}${i.escort?"<br><small>동반 "+esc(i.escort)+"</small>":""}${i.memo?"<br><small>"+esc(i.memo)+"</small>":""}</div>`;
+  const tl=trainees(b.id),names=tl.concat([...new Set(mon.map(i=>i.who||"").filter(Boolean))].filter(n=>!tl.includes(n)).sort((a,z)=>a.localeCompare(z,"ko")));
+  const rows=names.concat(b.allOpt||mon.some(i=>!i.who)||!names.length?[""]:[]);
+  const ev=(i,k)=>`<div class="ev w l${k%3}"${cst(i)} data-ed="${i.id}">${i.time?"<b>"+esc(i.time)+"</b> ":""}${esc(i.title)}${i.branch?"<br><small>지점 "+esc(i.branch)+"</small>":""}${i.trainer?"<br><small>"+(b.trLabel||"담당")+" "+esc(i.trainer)+"</small>":""}${i.escort?"<br><small>동반 "+esc(i.escort)+"</small>":""}${i.memo?"<br><small>"+esc(i.memo)+"</small>":""}</div>`;
   let c=`<div class="card" id="calCard">${calBar(b,y,m)}<div class="cal rg${we?" sun":" wk5"}"><div class="h">${esc(b.who)}</div>${(we?"일월화수목금토":"월화수목금").split("").map(d=>`<div class="h">${d}</div>`).join("")}`;
   for(let w0=1-off;w0<=days;w0+=7){
     const wd=[...Array(nd).keys()].map(k=>w0+k);if(!wd.some(d=>d>=1&&d<=days))continue;
     c+=`<div class="dh"></div>`+wd.map(d=>`<div class="dh">${d>=1&&d<=days?d:""}</div>`).join("");
-    rows.forEach((n,k)=>{c+=`<div class="lb l${k%3}">${esc(n||"공통")}</div>`+wd.map(d=>d>=1&&d<=days
+    rows.forEach((n,k)=>{c+=`<div class="lb l${k%3}">${esc(n||"전체")}</div>`+wd.map(d=>d>=1&&d<=days
       ?`<div data-day="${ds(d)}" data-reg="${esc(n)}" style="cursor:pointer${ds(d)===today()?";background:#fffbe6":""}">${l.filter(i=>i.date===ds(d)&&(i.who||"")===n).map(i=>ev(i,k)).join("")}</div>`:`<div></div>`).join("")});
   }
   return c+`</div></div>`;
 }
 function calendar(l,b){  if(b.regions)return regCal(l,b);
   if(b.lanes)return laneCal(l,b);
-  if(b.id=="stf")return whoCal(l,b);  const y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  if(b.whoLanes)return whoCal(l,b);  const y=calMonth.getFullYear(),m=calMonth.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
   let c=`<div class="card" id="calCard">${calBar(b,y,m)}<div class="cal">`;
   "일월화수목금토".split("").forEach(d=>c+=`<div class="h">${d}</div>`);
   for(let i=0;i<first;i++)c+=`<div></div>`;
@@ -360,11 +368,20 @@ function openDlg(b,it,date,reg){
     showGrp();
   }
   $("#dlgTitle").textContent=(it?"일정 수정":"일정 추가")+" · "+b.name;$("#fDel").hidden=!it;
-  $("#fWhoL").textContent=b.who;$("#dlWho").innerHTML=b.id==="stf"?trainees("stf").map(n=>`<option value="${esc(n)}">`).join(""):"";if(b.id==="stf")$("#fWho").setAttribute("list","dlWho");else $("#fWho").removeAttribute("list");
+  $("#fWhoL").textContent=b.who;$("#memoRow").style.display=b.minimal?"none":"block";$("#dlWho").innerHTML=b.whoLanes?trainees(b.id).map(n=>`<option value="${esc(n)}">`).join(""):"";if(b.whoLanes)$("#fWho").setAttribute("list","dlWho");else $("#fWho").removeAttribute("list");
   $("#fDate").value=it?.date||date||today();$("#fTitle").value=it?.title||"";
   $("#fWho").value=it?.who||(!it&&reg&&!b.regions&&!b.lanes?reg:"");
-  $("#extra").innerHTML=(b.extra||[]).map(x=>`<label>${x.l}</label><input data-x="${x.k}" value="${esc(it?.[x.k]||"")}">`).join("");$("#fStatus").value=it?.status||"예정";$("#fMemo").value=it?.memo||"";
+  {const tl=b.minimal?trainees(b.id).slice():[];if(it?.who&&b.minimal&&!tl.includes(it.who))tl.push(it.who);const ps=b.minimal&&(tl.length>0||b.allOpt);
+   $("#fWhoSel").style.display=ps?"block":"none";$("#fWho").style.display=ps?"none":"block";
+   if(ps){$("#fWhoSel").innerHTML=(b.allOpt?`<option value="">전체</option>`:"")+tl.map(n=>`<option>${esc(n)}</option>`).join("");$("#fWhoSel").value=it?(it.who||(b.allOpt?"":tl[0])):((reg!==undefined&&(tl.includes(reg)||(b.allOpt&&reg==="")))?reg:(tl[0]||""))}}
+  $("#extra").innerHTML=(b.extra||[]).map(x=>`<label>${x.l}</label><input data-x="${x.k}" value="${esc(it?.[x.k]||"")}">`).join("");$("#fStatus").value=it?.status||"예정";$("#fMemo").value=it?.memo||"";setClr(it?.color||"");
   $("#dlg").showModal();
+}
+function setClr(v){
+  $("#fColor").value=v||"";
+  $("#clrRow").innerHTML=`<button type="button" class="clr ${v?"":"on"}" data-c="" title="기본색" style="background:#fff;border:2px dashed #aaa;font-size:11px;width:auto;padding:0 8px;border-radius:99px">기본</button>`+PALETTE.map(([c,n])=>`<button type="button" class="clr ${v&&v.toLowerCase()===c?"on":""}" data-c="${c}" title="${n}" style="background:${c}"></button>`).join("")+`<label class="clr custom ${v&&!PALETTE.some(p=>p[0]===v.toLowerCase())?"on":""}" title="직접 고르기" style="background:${v&&!PALETTE.some(p=>p[0]===v.toLowerCase())?esc(v):"conic-gradient(red,yellow,lime,aqua,blue,magenta,red)"}"><input type="color" value="${/^#[0-9a-f]{6}$/i.test(v||"")?v:"#ffd24d"}" style="opacity:0;width:100%;height:100%;cursor:pointer"></label>`;
+  $("#clrRow").querySelectorAll("button.clr").forEach(b=>b.onclick=()=>setClr(b.dataset.c));
+  const ip=$("#clrRow input[type=color]");if(ip)ip.oninput=()=>{$("#fColor").value=ip.value;$("#clrRow").querySelectorAll(".clr").forEach(x=>x.classList.remove("on"));ip.parentElement.classList.add("on");ip.parentElement.style.background=ip.value};
 }
 function showGrp(){["escort","edu","etc"].forEach(k=>$("#g-"+k).classList.toggle("on",$("#mKind").value===k))}
 $("#mKind").onchange=showGrp;
@@ -373,7 +390,7 @@ $("#fDel").onclick=async()=>{if(!editing||!editing.id||!confirm("이 일정을 �
 $("#fSave").onclick=async()=>{
   if(dlgB?.lanes){
     const k=$("#mKind").value,d=$("#fDate").value;if(!d)return;
-    const base={...editing,date:d,kind:k,status:$("#fStatus").value,memo:$("#fMemo").value.trim(),who:"",escort:"",time:"",lecturer:"",title:""};
+    const base={...editing,date:d,kind:k,status:$("#fStatus").value,color:$("#fColor").value,memo:$("#fMemo").value.trim(),who:"",escort:"",time:"",lecturer:"",title:""};
     if(k==="escort"){if(!$("#mWho").value)return;Object.assign(base,{who:$("#mWho").value,escort:$("#mEscort").value.trim(),title:"동행"})}
     else if(k==="edu"){if(!$("#mTitle").value.trim())return;Object.assign(base,{time:$("#mTime").value.trim(),title:$("#mTitle").value.trim(),lecturer:$("#mLect").value.trim()})}
     else{if(!$("#mEtc").value.trim())return;base.title=$("#mEtc").value.trim()}
@@ -382,7 +399,7 @@ $("#fSave").onclick=async()=>{
   if(!$("#fTitle").value.trim()||!$("#fDate").value)return;
   const ex={};document.querySelectorAll("#extra [data-x]").forEach(x=>ex[x.dataset.x]=x.value.trim());
   if(dlgB?.regions)ex.region=$("#fReg").value;
-  await save({...editing,...ex,date:$("#fDate").value,title:$("#fTitle").value.trim(),who:$("#fWho").value.trim(),status:$("#fStatus").value,memo:$("#fMemo").value.trim()});
+  await save({...editing,...ex,date:$("#fDate").value,title:$("#fTitle").value.trim(),who:($("#fWhoSel").style.display!=="none"?$("#fWhoSel").value:$("#fWho").value.trim()),status:$("#fStatus").value,color:$("#fColor").value,memo:$("#fMemo").value.trim()});
   $("#dlg").close();
 };
 
@@ -397,8 +414,10 @@ let sb=null,me=null,subscribed=false,loadT=null;
 async function save(i){
   const id=i.id||("i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const row={id,board:i.board,date:i.date,title:i.title,who:i.who||"",status:i.status,memo:i.memo||"",branch:i.branch||"",trainer:i.trainer||"",escort:i.escort||"",region:i.region||"",kind:i.kind||"",time:i.time||"",lecturer:i.lecturer||"",updated_by:me||"",updated_at:new Date().toISOString()};
+  if("color" in i)row.color=i.color||"";
   const k=items.findIndex(x=>x.id===id);k<0?items.push(row):items[k]=row;render();
-  const {error}=await sb.from("items").upsert(row);
+  let {error}=await sb.from("items").upsert(row);
+  if(error&&/color/i.test(error.message||"")){const {color,...r2}=row;({error}=await sb.from("items").upsert(r2));if(!error){flash("색상은 저장하려면 수퍼베이스 SQL(items-color.sql) 실행이 필요합니다");return}}
   if(error){$("#status").textContent="(저장 실패: "+error.message+")";load()}
 }
 async function remove(id){
