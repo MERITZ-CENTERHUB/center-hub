@@ -136,7 +136,7 @@ tr.pr{cursor:pointer}tr.pr:hover td,tr.pr.sel td{background:#fbf3f2}
 <header class="hd">
   <div>
     <div class="sm">30% 성장을 위하여! <span style="opacity:.6">· 화면버전 1111-b</span></div>
-    <h1><b>충청GA본부</b> 매니저목표진척</h1>
+    <h1><b>중부GA본부</b> 매니저목표진척</h1>
     <div class="sub" id="metaLine">불러오는 중…</div>
   </div>
   <div class="acts">
@@ -439,7 +439,7 @@ function parseHist(wb){
   const by=new Map();let total=0,ym="";
   for(let i=hi+1;i<rows.length;i++){
     const r=rows[i];if(!r)continue;total++;
-    if(bi>=0&&!String(r[bi]??"").includes("충청"))continue;    // 충청GA 지점만 사용
+    if(bi>=0&&!/충청|중부/.test(String(r[bi]??"")))continue;    // 중부GA 지점만 사용
     const code=String(r[ci]??"").trim();if(!code||!/\d/.test(code))continue;
     if(!ym&&yi>=0)ym=String(r[yi]??"").trim();
     const n1=Number(String(r[m1]??"").replace(/,/g,""))||0,n2=Number(String(r[m2]??"").replace(/,/g,""))||0;
@@ -454,11 +454,11 @@ async function uploadHist(file){
     await new Promise(r=>setTimeout(r,50));
     const wb=XLSX.read(await file.arrayBuffer(),{type:"array",dense:true});
     const {list,total,ym}=parseHist(wb);
-    if(!list.length)throw new Error("충청GA 자료를 찾지 못했습니다.");
+    if(!list.length)throw new Error("중부GA 자료를 찾지 못했습니다.");
     const known=new Set(targets.map(x=>x.code)),hit=list.filter(o=>known.has(o.code));
     const c=ym?+ym.slice(4,6):0,l1=c?((c+10)%12)+1:"전월",l2=c?((c+9)%12)+1:"전전월";
     const s1=list.reduce((s,o)=>s+o.m1,0),s2=list.reduce((s,o)=>s+o.m2,0);
-    if(!confirm(`전월·전전월 인정실적${ym?" (기준년월 "+ym+")":""}\n충청GA 사용인 ${f0(list.length)}명 (전체 ${f0(total)}줄 중)\n\n· ${l2}월 실적(전전월) 합계 ${f0(s2)}원\n· ${l1}월 실적(전월) 합계 ${f0(s1)}원\n\n목표 대상 사용인과 맞는 코드: ${f0(hit.length)}명\n지금 저장된 전월·전전월 실적은 이 파일 내용으로 바뀝니다. 계속할까요?`))return;
+    if(!confirm(`전월·전전월 인정실적${ym?" (기준년월 "+ym+")":""}\n중부GA 사용인 ${f0(list.length)}명 (전체 ${f0(total)}줄 중)\n\n· ${l2}월 실적(전전월) 합계 ${f0(s2)}원\n· ${l1}월 실적(전월) 합계 ${f0(s1)}원\n\n목표 대상 사용인과 맞는 코드: ${f0(hit.length)}명\n지금 저장된 전월·전전월 실적은 이 파일 내용으로 바뀝니다. 계속할까요?`))return;
     toast("저장 중…");
     let r=await sb.from("goal_hist").delete().neq("code","");if(r.error)throw r.error;
     const out=list.map(o=>({code:o.code,name:o.name,ym,m1:o.m1,m2:o.m2}));

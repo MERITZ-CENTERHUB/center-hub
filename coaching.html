@@ -95,7 +95,7 @@ textarea{min-height:150px;resize:vertical;line-height:1.6}
 </style>
 </head>
 <body>
-<header class="hd"><div><div class="sm">30% 성장을 위하여!</div><h1><b>충청GA본부</b> 매니저코칭노트</h1><div class="mu"><b id="me" style="color:#fff"></b></div></div><a class="hbtn" href="index.html">← 센터장 업무허브</a></header>
+<header class="hd"><div><div class="sm">30% 성장을 위하여!</div><h1><b>중부GA본부</b> 매니저코칭노트</h1><div class="mu"><b id="me" style="color:#fff"></b></div></div><a class="hbtn" href="index.html">← 센터장 업무허브</a></header>
 <nav class="hubnav"><a href="index.html">🏠 홈</a><a href="index.html#mgr">🧑‍💼 신입지점장 OJT</a><a href="index.html#stf">🧑‍🎓 신입매니저 OJT</a><a href="index.html#mon">📅 월간활동일정</a><a href="coaching.html" class="on">📝 매니저코칭노트</a><a href="goal.html">🎯 매니저목표진척</a><a href="golden.html">🏅 본부골든룰</a><a href="spot.html">🎁 매니저스팟시상</a></nav>
 <div class="wrap">
   <div class="top">
@@ -154,7 +154,7 @@ function render(){
   const inC=managers.filter(m=>center==="전체"||m.center===center);
   const brs=[...new Set(inC.map(m=>m.branch))].sort((a,b)=>bnum(a)-bnum(b));
   if(branch!=="전체"&&!brs.includes(branch))branch="전체";
-  $("#branches").innerHTML=`<span class="mu">지점</span>`+["전체",...brs].map(b=>`<button type="button" class="chip ${branch===b?"on":""}" data-b="${esc(b)}">${esc(b.replace("충청GA-",""))}</button>`).join("");
+  $("#branches").innerHTML=`<span class="mu">지점</span>`+["전체",...brs].map(b=>`<button type="button" class="chip ${branch===b?"on":""}" data-b="${esc(b)}">${esc(b.replace(/^(충청|중부)GA-/,""))}</button>`).join("");
   const kw=$("#q").value.trim();
   const idx=byMgr();
   const rows=inC.filter(m=>(branch==="전체"||m.branch===branch)&&(!kw||m.name.includes(kw)||m.branch.includes(kw)))
@@ -163,7 +163,7 @@ function render(){
   else if(!rows.length){$("#list").innerHTML=`<div class="empty">표시할 매니저가 없습니다.</div>`}
   else $("#list").innerHTML=`<table><thead><tr><th>지점</th><th>매니저</th><th>센터장</th><th>최근 코칭</th><th>횟수</th><th></th></tr></thead><tbody>${rows.map(m=>{
     const l=idx.get(m.code)||[],n=l[0];
-    return `<tr><td>${esc(m.branch.replace("충청GA-",""))}</td><td><b>${esc(m.name)}</b> <span class="mu">${esc(m.grade)}${m.region?" · "+esc(m.region):""}</span></td><td>${esc(m.center)}</td>
+    return `<tr><td>${esc(m.branch.replace(/^(충청|중부)GA-/,""))}</td><td><b>${esc(m.name)}</b> <span class="mu">${esc(m.grade)}${m.region?" · "+esc(m.region):""}</span></td><td>${esc(m.center)}</td>
     <td>${n?`<div><span class="tag">${md(n.note_date)} ${esc(n.method)} · ${esc(n.written_by||"")}</span></div><div class="last">${esc(n.note)}</div>`:`<span class="tag no">기록 없음</span>`}</td>
     <td>${l.length}</td><td><button type="button" class="btn sm p" data-w="${esc(m.code)}">✏️ 코칭 입력</button></td></tr>`}).join("")}</tbody></table>`;
   const scope=new Set(inC.map(m=>m.code));
@@ -174,7 +174,7 @@ function render(){
 }
 function item(n,showName){
   const mine=n.written_by===me;
-  return `<div class="it"><div class="meta">${showName?`<b>${esc(n.manager_name)}</b><span>${esc(n.branch.replace("충청GA-",""))}</span>`:""}<span>${n.note_date} · ${esc(n.method)} · 작성자 <b>${esc(n.written_by||"미상")}</b></span>${mine?`<button type="button" class="btn sm" data-e="${n.id}">수정</button><button type="button" class="btn sm d" data-x="${n.id}">삭제</button>`:""}</div><p>${esc(n.note)}</p></div>`;
+  return `<div class="it"><div class="meta">${showName?`<b>${esc(n.manager_name)}</b><span>${esc(n.branch.replace(/^(충청|중부)GA-/,""))}</span>`:""}<span>${n.note_date} · ${esc(n.method)} · 작성자 <b>${esc(n.written_by||"미상")}</b></span>${mine?`<button type="button" class="btn sm" data-e="${n.id}">수정</button><button type="button" class="btn sm d" data-x="${n.id}">삭제</button>`:""}</div><p>${esc(n.note)}</p></div>`;
 }
 function renderHist(){
   const l=(byMgr().get(cur.code)||[]);

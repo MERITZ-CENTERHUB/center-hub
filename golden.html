@@ -63,7 +63,7 @@ select.nt{appearance:none;-webkit-appearance:none;cursor:pointer;width:64px}
 </style>
 </head>
 <body>
-<header class="hd"><div><div class="sm">30% 성장을 위하여!</div><h1><b>충청GA본부</b> 본부골든룰</h1><div class="mu" style="color:#cfcfcf" id="meta"></div></div>
+<header class="hd"><div><div class="sm">30% 성장을 위하여!</div><h1><b>중부GA본부</b> 본부골든룰</h1><div class="mu" style="color:#cfcfcf" id="meta"></div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="hbtn" href="index.html">← 센터장 업무허브</a><input type="file" id="xf" accept=".xlsx,.xls,.xlsm,.csv,.txt" hidden><select id="upType" class="hbtn" style="background:#222;color:#fff" title="올릴 자료 종류"><option value="prev_contract">전일 가계약</option><option value="c1130">당일 가계약(11:30)</option><option value="mapping">매핑지사실적(13:00)</option><option value="use">12시 사용건수(엠톡 파일)</option><option value="all">전체(한 파일)</option></select><button class="hbtn p" id="upBtn" type="button">📥 엑셀 올리기</button></div></header>
 <nav class="hubnav"><a href="index.html">🏠 홈</a><a href="index.html#mgr">🧑‍💼 신입지점장 OJT</a><a href="index.html#stf">🧑‍🎓 신입매니저 OJT</a><a href="index.html#mon">📅 월간활동일정</a><a href="coaching.html">📝 매니저코칭노트</a><a href="goal.html">🎯 매니저목표진척</a><a href="golden.html" class="on">🏅 본부골든룰</a><a href="spot.html">🎁 매니저스팟시상</a></nav>
 <div class="wrap">
@@ -108,7 +108,7 @@ function render(){
   const kw=$("#q").value.trim();
   const vis=rows.filter(r=>(!sel.size||sel.has(r.branch))&&(!kw||r.name.includes(kw)||r.code.includes(kw)));
   const sum=(l,k)=>l.reduce((s,r)=>s+(Number(r[k])||0),0);
-  let h=`<div class="title"><i></i>충청GA본부 Golden rule</div><div class="date">${md(day)}</div>
+  let h=`<div class="title"><i></i>중부GA본부 Golden rule</div><div class="date">${md(day)}</div>
 <table><thead>
 <tr><th rowspan="2" class="g-base">지점명</th><th rowspan="2" class="g-base">코드</th><th rowspan="2" class="g-base">매니저</th><th rowspan="2" class="g-base">직책</th>
 <th colspan="2" class="g-red">출근알리기<br>(M-TALK 활용)</th><th class="g-slate">정보<br>공유</th><th colspan="2" class="g-amber">가계약<br>(15건 / 30건 / 45건 달성)</th><th class="g-purple">매핑실적</th><th rowspan="2" class="g-blue">비고</th></tr>
@@ -118,7 +118,7 @@ function render(){
     const l=vis.filter(r=>r.branch===b);
     l.forEach(r=>{
       const c=checks.get(r.code)||{},on=!!c.shared;
-      h+=`<tr><td class="l">충청GA-${bnum(b)}지점</td><td>${esc(r.code)}</td><td class="l"><span class="nm">${esc(r.name)}</span></td><td class="${r.grade==="AM"?"grade-am":r.grade==="GSM"?"grade-gsm":""}">${esc(r.grade)}</td>
+      h+=`<tr><td class="l">중부GA-${bnum(b)}지점</td><td>${esc(r.code)}</td><td class="l"><span class="nm">${esc(r.name)}</span></td><td class="${r.grade==="AM"?"grade-am":r.grade==="GSM"?"grade-gsm":""}">${esc(r.grade)}</td>
       <td class="${r.prev_use===0?"bad":""}">${f(r.prev_use)}</td><td class="${baseOnly?"":r.noon_use===0||(r.noon_use!=null&&r.prev_use!=null&&r.noon_use<r.prev_use)?"bad":"good"}">${f(r.noon_use)}</td>
       <td class="${on?"good":""}"><button class="chk ${on?"on":""}" data-code="${esc(r.code)}" title="${on?esc((c.checked_by||"")+" 체크 · 다시 누르면 취소"):"눌러서 공유 체크"}">${on?"✔ 공유":"미확인"}</button></td>
       <td>${f(r.prev_contract)}</td><td class="${baseOnly?"":r.c1130==null||r.c1130<15?"bad":"good"}">${f(r.c1130)}</td>
@@ -145,7 +145,7 @@ async function loadDay(){
   baseOnly=false;
   if(!rows.length){   // 엑셀을 올리기 전에도 명단 기준 기본 표로 정보공유 체크·비고를 쓸 수 있게 함
     const r=await getRoster();
-    rows=[...r.values()].filter(m=>String(m.branch||"").includes("충청")&&/\d/.test(m.branch||"")).map((m,i)=>({day,code:m.code,name:m.name,branch:m.branch,grade:m.grade||"",ord:i,prev_use:null,noon_use:null,prev_contract:null,c1130:null,mapping:null}));
+    rows=[...r.values()].filter(m=>/충청|중부/.test(String(m.branch||""))&&/\d/.test(m.branch||"")).map((m,i)=>({day,code:m.code,name:m.name,branch:m.branch,grade:m.grade||"",ord:i,prev_use:null,noon_use:null,prev_contract:null,c1130:null,mapping:null}));
     baseOnly=rows.length>0;
   }
 }
@@ -293,9 +293,9 @@ function parsePartial(a,type){
     if(br&&!/\d/.test(br))return false;                           // 본부 합계 줄 제외
     return true;
   });
-  // 여러 본부가 섞인 파일(예: 엠톡)은 충청GA 자료만 사용
-  const hasCC=bi>=0&&rowsOk.some(r=>String(r[bi]).includes("충청"));
-  const rows=hasCC?rowsOk.filter(r=>String(r[bi]).includes("충청")):rowsOk;
+  // 여러 본부가 섞인 파일(예: 엠톡)은 중부GA 자료만 사용
+  const hasCC=bi>=0&&rowsOk.some(r=>/충청|중부/.test(String(r[bi])));
+  const rows=hasCC?rowsOk.filter(r=>/충청|중부/.test(String(r[bi]))):rowsOk;
   const by=new Map(),days=new Set();let dupSame=0,dupDiff=0,other=rowsOk.length-rows.length;
   rows.forEach(r=>{
     const code=String(r[ci]).trim(),dd=di>=0?toDay(r[di]):null;if(dd)days.add(dd);
@@ -343,9 +343,9 @@ async function uploadPartial(file,type){
     if(type==="use")lines.push(prevVals?`· 전일 사용건수: 파일 안의 ${prevDate} 하루 총 횟수 합계 ${f([...prevMap.values()].reduce((s,v)=>s+v,0))} (${prevMap.size}명) → 전일 칸에 반영, ${target} 줄은 당일(12시) 칸에 반영`:prevDay?`· 전일 사용건수: ${prevDay} 자료의 12시 사용건수로 자동 반영 (${prevMap.size}명)`:`· 전일 사용건수: 이전 날짜 자료가 없어 비워 둡니다 (전날 자료를 먼저 올리면 자동으로 채워집니다)`);
     const notIn=ex.filter(r=>!list.some(o=>o.code===r.code)).length;
     if(type==="use")await getRoster();
-    const zeroN=type==="use"?(()=>{const s=new Set(list.map(o=>o.code));let n=0;const seen=new Set();ex.forEach(r=>{if(!s.has(r.code)){n++;seen.add(r.code)}});(roster||new Map()).forEach((r,c)=>{if(!s.has(c)&&!seen.has(c)&&String(r.branch||"").includes("충청")&&/\d/.test(r.branch||""))n++});return n})():0;
+    const zeroN=type==="use"?(()=>{const s=new Set(list.map(o=>o.code));let n=0;const seen=new Set();ex.forEach(r=>{if(!s.has(r.code)){n++;seen.add(r.code)}});(roster||new Map()).forEach((r,c)=>{if(!s.has(c)&&!seen.has(c)&&/충청|중부/.test(String(r.branch||""))&&/\d/.test(r.branch||""))n++});return n})():0;
     const warn=[];
-    if(other)warn.push(`충청GA가 아닌 줄 ${other}개는 제외했습니다.`);
+    if(other)warn.push(`중부GA가 아닌 줄 ${other}개는 제외했습니다.`);
     if(dupSame)warn.push(`똑같은 줄이 겹쳐 있어 ${dupSame}건은 한 번만 반영합니다.`);
     if(dupDiff)warn.push(`⚠ 같은 사번에 값이 다른 줄이 ${dupDiff}건 있어 큰 값을 사용합니다. 파일을 확인해 주세요.`);
     if(!confirm(`${TYPES[type].label} — ${target} 자료로 올립니다.\n읽은 열: ${cols.map(c=>"「"+c.name+"」").join(", ")}\n매니저(코드) ${list.length}명 (센터장 줄 제외)\n\n${lines.join("\n")}\n${warn.length?"\n"+warn.join("\n")+"\n":""}${type==="use"?(zeroN?`\n※ 파일에 없는 매니저 ${zeroN}명은 12시 사용건수를 0으로 맞춥니다.\n`:""):(notIn?`\n※ 이 날짜에 있던 매니저 중 ${notIn}명은 이번 파일에 없어서 그대로 둡니다.\n`:"")}\n다른 종류의 칸은 그대로 유지됩니다.\n계속할까요?`))return;
@@ -360,7 +360,7 @@ async function uploadPartial(file,type){
     });
     if(type==="use"){
       // 파일에 없는 매니저(현재 명단 기준)는 사용 0건으로 맞춤
-      ro.forEach((r,code)=>{if(!merged.has(code)&&/\d/.test(r.branch||"")&&String(r.branch).includes("충청")){ord++;merged.set(code,{day:target,code,ord,branch:r.branch||"",name:r.name||"",grade:r.grade||"",prev_use:null,noon_use:0,prev_contract:null,c1130:null,mapping:null})}});
+      ro.forEach((r,code)=>{if(!merged.has(code)&&/\d/.test(r.branch||"")&&/충청|중부/.test(String(r.branch))){ord++;merged.set(code,{day:target,code,ord,branch:r.branch||"",name:r.name||"",grade:r.grade||"",prev_use:null,noon_use:0,prev_contract:null,c1130:null,mapping:null})}});
       const inFile=new Set(list.map(o=>o.code));
       merged.forEach((b,code)=>{if(!inFile.has(code))b.noon_use=0});
       merged.forEach((b,code)=>{if(prevMap.has(code))b.prev_use=prevMap.get(code);else if(prevVals)b.prev_use=0});

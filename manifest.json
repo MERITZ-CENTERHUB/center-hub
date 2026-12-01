@@ -1,7 +1,7 @@
-﻿{
+{
   "name": "센터장 업무허브",
   "short_name": "센터장",
-  "description": "충청GA본부 센터장 업무허브",
+  "description": "중부GA본부 센터장 업무허브",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

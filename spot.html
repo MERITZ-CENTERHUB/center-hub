@@ -62,7 +62,7 @@ td.ok{background:var(--grns)}td.ok .fg{background:var(--grn)}
 </style>
 </head>
 <body>
-<header class="hd"><div><div class="sm">30% 성장을 위하여!</div><h1><b>충청GA본부</b> 매니저 스팟시상</h1></div><a class="hbtn" href="index.html">← 센터장 업무허브</a></header>
+<header class="hd"><div><div class="sm">30% 성장을 위하여!</div><h1><b>중부GA본부</b> 매니저 스팟시상</h1></div><a class="hbtn" href="index.html">← 센터장 업무허브</a></header>
 <nav class="hubnav"><a href="index.html">🏠 홈</a><a href="coaching.html">📝 매니저코칭노트</a><a href="goal.html">🎯 매니저목표진척</a><a href="golden.html">🏅 본부골든룰</a><a href="spot.html" class="on">🎁 매니저스팟시상</a></nav>
 <div class="wrap">
   <div class="card" id="notice" hidden style="color:#c00"></div>
@@ -125,9 +125,9 @@ function render(){
    <div class="kpi"><div class="l">목표 달성 매니저</div><div class="v">${S.ok}<span class="u"> / ${S.n}명</span></div></div>`:"";
   if(!c){$("#sheet").innerHTML=`<div class="empty">스팟시상이 아직 없습니다.<br><b>＋ 새 시상</b>을 눌러 이름을 정한 뒤 <b>목표 올리기</b>로 타겟 엑셀을 올려 주세요.</div>`;return}
   if(!DATA.length){$("#sheet").innerHTML=`<div class="empty">「${esc(c.name)}」에 목표가 아직 없습니다.<br><b>🎯 목표 올리기</b>로 스팟시상 타겟 엑셀을 올려 주세요.</div>`;return}
-  let h=`<div class="title"><i></i>${esc(c.name)}${okOnly?` — 목표 달성자 ${S.n}명`:""}</div><div class="date">충청GA본부 · 목표 대비 현재 진척 (매핑지사실적 기준)${c.perf_at?" · "+stamp(c.perf_at)+" 기준":""}</div>
+  let h=`<div class="title"><i></i>${esc(c.name)}${okOnly?` — 목표 달성자 ${S.n}명`:""}</div><div class="date">중부GA본부 · 목표 대비 현재 진척 (매핑지사실적 기준)${c.perf_at?" · "+stamp(c.perf_at)+" 기준":""}</div>
 <table><thead><tr><th>지점명</th><th>지점장</th><th>매니저</th><th>직책</th><th>목표</th><th>진척</th><th>달성율</th><th>부족금액</th><th>달성</th></tr></thead><tbody>`;
-  const row=r=>{const x=rate(r.t,r.p),ok=r.t>0&&r.p>=r.t;return `<tr><td class="l">${esc(r.b)}</td><td>${esc(r.h)}</td><td class="l"><b>${esc(r.n)}</b></td><td>${esc(r.g)}</td><td class="n">${f(r.t)}</td><td class="n">${f(r.p)}</td>${rateCell(x)}<td class="n ${ok?"":"short"}">${ok?"-":f(r.t-r.p)}</td><td class="${ok?"chk":""}">${ok?"✔":""}</td></tr>`};
+  const row=r=>{const x=rate(r.t,r.p),ok=r.t>0&&r.p>=r.t;return `<tr><td class="l">${esc(String(r.b).replace(/충청GA/g,"중부GA"))}</td><td>${esc(r.h)}</td><td class="l"><b>${esc(r.n)}</b></td><td>${esc(r.g)}</td><td class="n">${f(r.t)}</td><td class="n">${f(r.p)}</td>${rateCell(x)}<td class="n ${ok?"":"short"}">${ok?"-":f(r.t-r.p)}</td><td class="${ok?"chk":""}">${ok?"✔":""}</td></tr>`};
   if(!vis.length)h+=`<tr><td colspan="9" class="empty">조건에 맞는 매니저가 없습니다.</td></tr>`;
   else if(view==="branch"){
     [...new Set(vis.map(r=>r.b))].sort((a,b)=>bnum(a)-bnum(b)).forEach(b=>{
