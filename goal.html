@@ -41,7 +41,7 @@ header.hd{background:#000;color:#fff;padding:14px 24px 16px;display:flex;justify
 input,select{font:inherit;color:inherit;background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
 input[type=checkbox]{padding:0}
 .card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px 18px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 @media(max-width:800px){.kpis{grid-template-columns:1fr 1fr}}
 .kpi .l{font-size:13px;color:var(--mu);font-weight:700}
 .kpi .b{font-size:28px;font-weight:800;line-height:1.2}.kpi .b small{font-size:14px;color:var(--mu);font-weight:500}
@@ -54,7 +54,7 @@ input[type=checkbox]{padding:0}
 @media(max-width:480px){.bgrid{grid-template-columns:1fr}}
 .bc h3{margin:0;font-size:18px}
 .bc .hd2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
-.mrow{display:grid;grid-template-columns:104px repeat(3,1fr);gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--ln);cursor:pointer}
+.mrow{display:grid;grid-template-columns:104px repeat(2,1fr);gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--ln);cursor:pointer}
 .mrow:hover{background:#faf9f7}
 .mrow.th{border-top:0;cursor:default;font-size:12px;color:var(--mu);font-weight:700;padding:2px 0}
 .mrow.th:hover{background:none}
@@ -124,7 +124,7 @@ tr.pr{cursor:pointer}tr.pr:hover td,tr.pr.sel td{background:#fbf3f2}
  .pill{padding:6px 12px;font-size:13px}
  .kpi .b{font-size:22px}
  .bgrid{grid-template-columns:1fr}
- .mrow{grid-template-columns:78px repeat(3,1fr);gap:4px}.mrow .nm b{font-size:14px}.m3 b{font-size:14px}
+ .mrow{grid-template-columns:78px repeat(2,1fr);gap:4px}.mrow .nm b{font-size:14px}.m3 b{font-size:14px}
  .focus{padding:10px 12px}.focus h2{font-size:17px}.fgrid{grid-template-columns:1fr 1fr}
  table{min-width:620px}th,td{padding:7px 6px}
  .side{position:static}
@@ -135,7 +135,7 @@ tr.pr{cursor:pointer}tr.pr:hover td,tr.pr.sel td{background:#fbf3f2}
 <body>
 <header class="hd">
   <div>
-    <div class="sm">30% 성장을 위하여! <span style="opacity:.6">· 화면버전 1111-b</span></div>
+    <div class="sm">30% 성장을 위하여!</div>
     <h1><b>중부GA본부</b> 매니저목표진척</h1>
     <div class="sub" id="metaLine">불러오는 중…</div>
   </div>
@@ -175,8 +175,7 @@ tr.pr{cursor:pointer}tr.pr:hover td,tr.pr.sel td{background:#fbf3f2}
   <div class="card opts">
     <b style="color:var(--ink)">달성 기준</b>
     <span>케어메이트 실적 ≥ <input type="number" id="thC" min="0" step="10000"> 원</span>
-    <span>10만 이상 ≥ <input type="number" id="th10" min="0" step="10000"> 원</span>
-    <span>20만 이상 ≥ <input type="number" id="th20" min="0" step="10000"> 원</span>
+    <span>30만 이상 ≥ <input type="number" id="th30" min="0" step="10000"> 원</span>
     <label><input type="checkbox" id="dedupe"> 케어메이트도 최대 구간 하나로만 집계</label>
   </div>
 </div>
@@ -189,17 +188,17 @@ const SUPA_KEY="sb_publishable_t_h3yZy5I8_k6UK3qaLIeA_V9CU1-E2";
 const NOCOACH=["고범석","민향기"];   // 매니저코칭노트를 볼 수 없는 계정 이름
 const NAME_BY_EMAIL={"gjdmswo@center-hub.app":"허은재","ghddudal@center-hub.app":"홍영미","whthgus@center-hub.app":"조소현","rlaalthd@center-hub.app":"김미송","dlthdbs@center-hub.app":"이소윤","dldmswjd@center-hub.app":"이은정","rhqjatjr@center-hub.app":"고범석","alsgidrl@center-hub.app":"민향기","rlatnsk@center-hub.app":"김수나","dlwlgp@center-hub.app":"이지혜","rlaekgp@center-hub.app":"김다혜","dlwlgP@center-hub.app":"이지혜","rlaekgP@center-hub.app":"김다혜","master@center-hub.app":"마스터"};
 const CENTERS=["조소현","허은재","홍영미","이은정","김미송","김수나","이지혜","김다혜"];
-const TIERS=["케어메이트","10만 이상","20만 이상"];
+const TIERS=["케어메이트","30만 이상"];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const won=n=>Math.round(n||0).toLocaleString("ko-KR");
 const man=n=>(Math.round(n/1000)/10).toLocaleString("ko-KR")+"만원";
 const bnum=b=>parseInt((b||"").replace(/\D/g,""))||0;
 const bshort=b=>bnum(b)+"지점";
-let sb,me="",targets=[],perf=new Map(),meta=null,cmap=new Map(),contracts=new Map(),cmeta=null,hist=new Map(),hmeta=null,hym="";
+let sb,me="",targets=[],perf=new Map(),meta=null,cmap=new Map(),contracts=new Map(),cmeta=null,hist=new Map(),hmeta=null,hym="",tym="";
 let noteSel=null,noteKey=null,notesCur=[],noteMgr=null,tab="b",center="전체",branch="전체",fil="all",selB="전체",selM="전체",selCode=null;
-let TH={"케어메이트":100000,"10만 이상":100000,"20만 이상":200000},DEDUPE=false,loaded=false;
-try{const s=JSON.parse(localStorage.getItem("goal.opts2")||"null");if(s){TH=s.TH||TH;DEDUPE=!!s.DEDUPE}}catch(e){}
+let TH={"케어메이트":100000,"30만 이상":300000},DEDUPE=false,loaded=false;
+try{const s=JSON.parse(localStorage.getItem("goal.opts3")||"null");if(s){TH=s.TH||TH;DEDUPE=!!s.DEDUPE}}catch(e){}
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2500)}
 
 /* ---- 사람(코드)당 목표 구간 정리 ---- */
@@ -208,22 +207,23 @@ function byName(n){   // 지점이 달라도 이름이 하나뿐이면 그 센�
 function buildPeople(rows){
   const m=new Map();
   rows.forEach(r=>{
-    let p=m.get(r.code);
-    if(!p){p={code:r.code,name:r.name,agency:r.agency,branch:r.branch,head:r.branch_head,mgr:r.manager,note:r.note||"",tiers:new Set()};m.set(r.code,p)}
+    const key=r.code+"|"+r.agency;let p=m.get(key);   // 같은 코드라도 지사가 다르면 따로
+    if(!p){p={code:r.code,name:r.name,agency:r.agency,branch:r.branch,head:r.branch_head,mgr:r.manager,note:r.note||"",tiers:new Set()};m.set(key,p)}
     p.tiers.add(r.tier);if(r.note&&!p.note)p.note=r.note;
   });
   const out=[];
   m.forEach(p=>{
     const t=p.tiers;
-    p.main=t.has("20만 이상")?"20만 이상":t.has("10만 이상")?"10만 이상":null;   // 20만 목표는 10만 목표를 포함 → 최대 구간만
+    p.main=t.has("30만 이상")?"30만 이상":null;
     p.care=t.has("케어메이트");
     p.eff=DEDUPE?[p.main||(p.care?"케어메이트":null)].filter(Boolean):[...(p.care?["케어메이트"]:[]),...(p.main?[p.main]:[])];
     const pf=perf.get(p.code)||{};p.perf=pf.perf||0;p.cnt=pf.cnt||0;p.w=pf.w||[0,0,0,0,0];
     {const ct=contracts.get(p.code);p.cc=ct?ct.cnt:0;p.cs=ct?ct.s:[0,0,0,0]}
-    {const hh=hist.get(p.code);p.h1=hh?hh.m1:0;p.h2=hh?hh.m2:0}
+    {const hh=hist.get(p.code);p.h1=hh?hh.m1:0;p.h2=hh?hh.m2:0;p.h3=hh?hh.m3||0:0}
     p.quit=/해촉/.test(p.note);
     p.hit={};p.eff.forEach(x=>p.hit[x]=p.perf>=TH[x]);
-    p.center=cmap.get(bnum(p.branch)+"|"+p.mgr)||byName(p.mgr)||"미지정";
+    p.centers=[...new Set(p.mgr.split(/[·,\/]/).map(n=>cmap.get(bnum(p.branch)+"|"+n.trim())||byName(n.trim())).filter(Boolean))];   // 다수매니저 지사는 각 센터장 모두에 포함
+    p.center=p.centers.join("·")||"미지정";
     p.allHit=p.eff.length>0&&p.eff.every(x=>p.hit[x]);
     const un=p.eff.filter(x=>!p.hit[x]);
     p.next=un.length?un.reduce((a,b)=>TH[a]>=TH[b]?a:b):null;
@@ -232,24 +232,25 @@ function buildPeople(rows){
   });
   return out;
 }
-const blank=()=>({"케어메이트":[0,0],"10만 이상":[0,0],"20만 이상":[0,0]});
+const blank=()=>({"케어메이트":[0,0],"30만 이상":[0,0]});
+const inCenter=(p,c)=>c==="전체"||(c==="미지정"?!p.centers.length:p.centers.includes(c));
 const addTo=(o,p)=>p.eff.forEach(x=>{o[x][0]++;if(p.hit[x])o[x][1]++});
 function people(){return buildPeople(targets).filter(p=>!p.quit)}
-function scoped(all){return all.filter(p=>(center==="전체"||p.center===center)&&(branch==="전체"||p.branch===branch))}
+function scoped(all){return all.filter(p=>inCenter(p,center)&&(branch==="전체"||p.branch===branch))}
 
 const cellHtml=(c)=>{const [t,a]=c,pc=t?Math.round(a/t*100):100,full=t===a;
   return `<div class="m3"><b class="${t?"":"z"}">${a}</b> / ${t}${full?`<span class="ok">✓${t?"":" 0명"}</span>`:""}<div class="mini ${full?"full":""}"><i style="width:${pc}%"></i></div></div>`};
 
 function render(){
-  $("#thC").value=TH["케어메이트"];$("#th10").value=TH["10만 이상"];$("#th20").value=TH["20만 이상"];$("#dedupe").checked=DEDUPE;
+  $("#thC").value=TH["케어메이트"];$("#th30").value=TH["30만 이상"];$("#dedupe").checked=DEDUPE;
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.tab===tab));
   $("#vb").hidden=tab!=="b";$("#vp").hidden=tab!=="p";
   if(!loaded)return;
   if(!targets.length){$("#centers").innerHTML="";$("#kpis").innerHTML="";$("#branches").innerHTML="";$("#vp").hidden=true;
-    $("#bgrid").innerHTML=`<div class="card empty" style="grid-column:1/-1">아직 올린 자료가 없습니다.<br>오른쪽 위 <b>엑셀 올리기</b>로 「대상자관리(취합,실적진척).xlsx」를 올려 주세요.</div>`;return}
+    $("#bgrid").innerHTML=`<div class="card empty" style="grid-column:1/-1">아직 올린 자료가 없습니다.<br>오른쪽 위 <b>엑셀 올리기</b>로 「목표진척_업로드용」 엑셀(취합 시트)을 올려 주세요.</div>`;return}
   const all=people();
-  const inC=all.filter(p=>center==="전체"||p.center===center);
-  $("#centers").innerHTML=`<span class="lbl">센터장</span>`+["전체",...CENTERS,...(all.some(p=>p.center==="미지정")?["미지정"]:[])].map(c=>`<button type="button" class="pill ${center===c?"on":""}" data-c="${c}">${c}<small>${(c==="전체"?all:all.filter(p=>p.center===c)).length}</small></button>`).join("");
+  const inC=all.filter(p=>inCenter(p,center));
+  $("#centers").innerHTML=`<span class="lbl">센터장</span>`+["전체",...CENTERS,...(all.some(p=>p.center==="미지정")?["미지정"]:[])].map(c=>`<button type="button" class="pill ${center===c?"on":""}" data-c="${c}">${c}<small>${all.filter(p=>inCenter(p,c)).length}</small></button>`).join("");
   const brs=[...new Set(inC.map(p=>p.branch))].sort((a,b)=>bnum(a)-bnum(b));
   if(branch!=="전체"&&!brs.includes(branch))branch="전체";
   if(tab==="b")renderB(all,brs);else renderP(all,brs);
@@ -260,7 +261,7 @@ function renderB(all,brs){
   $("#branches").innerHTML=`<span class="lbl">지점</span>`+["전체",...brs].map(b=>`<button type="button" class="pill ${branch===b?"on":""}" data-b="${esc(b)}">${b==="전체"?b:bshort(b)}</button>`).join("");
   const view=scoped(all),k=blank();view.forEach(p=>addTo(k,p));
   const paid=view.filter(p=>p.perf>0).length;
-  $("#kpis").innerHTML=`<div class="card kpi"><div class="l">대상 인원</div><div class="b">${view.length}<small>명</small></div><div class="mu">실적 있는 사람 ${paid}명 · 가계약 ${f0(view.reduce((s,p)=>s+p.cc,0))}건</div></div>`+
+  $("#kpis").innerHTML=`<div class="card kpi"><div class="l">대상 인원</div><div class="b">${view.length}<small>명</small></div><div class="mu">실적 있는 사람 ${paid}명${contracts.size?` · 가계약 ${f0(view.reduce((s,p)=>s+p.cc,0))}건`:""}</div></div>`+
     TIERS.map(t=>{const [a,b]=[k[t][1],k[t][0]],pc=b?Math.round(a/b*100):0;return `<div class="card kpi"><div class="l">${t}</div><div class="b">${a}<small> / ${b}명</small></div><div class="bar"><i style="width:${pc}%"></i></div><div class="mu">달성률 ${b?pc+"%":"목표 없음"}</div></div>`}).join("");
   const byB=new Map();
   view.forEach(p=>{if(!byB.has(p.branch))byB.set(p.branch,{head:p.head,m:new Map()});const b=byB.get(p.branch);if(!b.m.has(p.mgr))b.m.set(p.mgr,[]);b.m.get(p.mgr).push(p)});
@@ -268,16 +269,16 @@ function renderB(all,brs){
     const B=byB.get(bk),sub=blank();let n=0;B.m.forEach(l=>l.forEach(p=>{addTo(sub,p);n++}));
     const rows=[...B.m.entries()].sort((a,b)=>a[0].localeCompare(b[0],"ko")).map(([mg,l])=>{
       const c=blank();l.forEach(p=>addTo(c,p));
-      return `<div class="mrow" data-m="${esc(bk+"|"+mg)}"><div class="nm"><b>${esc(mg)}</b>${nbtn(l[0])}<div>${l.length}명${center==="전체"&&l[0].center!=="미지정"?" · "+esc(l[0].center):""}</div><div>가계약 ${f0(l.reduce((s,p)=>s+p.cc,0))}건</div></div>${TIERS.map(t=>cellHtml(c[t])).join("")}</div>`}).join("");
+      return `<div class="mrow" data-m="${esc(bk+"|"+mg)}"><div class="nm"><b>${esc(mg)}</b>${nbtn(l[0])}<div>${l.length}명${center==="전체"&&l[0].center!=="미지정"?" · "+esc(l[0].center):""}</div><div>${contracts.size?`가계약 ${f0(l.reduce((s,p)=>s+p.cc,0))}건`:""}</div></div>${TIERS.map(t=>cellHtml(c[t])).join("")}</div>`}).join("");
     return `<div class="card bc" id="bc-${bnum(bk)}"><div class="hd2"><h3>${bshort(bk)} <span class="mu">지점장 ${esc(B.head)}</span></h3><span class="mu">대상 ${n}명</span><span data-html2canvas-ignore style="display:flex;gap:6px"><button type="button" class="sbtn" data-img="copy" data-t="bc-${bnum(bk)}" data-n="${bshort(bk)}_매니저현황">📋 이미지 복사</button><button type="button" class="sbtn" data-img="save" data-t="bc-${bnum(bk)}" data-n="${bshort(bk)}_매니저현황">🖼 이미지 저장</button></span></div>
-      <div class="mrow th"><div>매니저</div><div>케어메이트</div><div>10만 이상</div><div>20만 이상</div></div>${rows}
+      <div class="mrow th"><div>매니저</div>${TIERS.map(x=>`<div>${x}</div>`).join("")}</div>${rows}
       <div class="mrow tot"><div>지점 합계</div>${TIERS.map(t=>cellHtml(sub[t])).join("")}</div></div>`}).join("")||`<div class="card empty" style="grid-column:1/-1">조건에 맞는 자료가 없습니다.</div>`;
 }
 
 /* ---- 사용인 목록 ---- */
 const ak=s=>(s||"").replace(/\(주\)|㈜|주식회사|\(유\)|유한회사/g,"").replace(/^[\s()]+/,"");   // 정렬용: (주) 등 제거
-const FIL=[["all","전체"],["hit","목표 달성"],["miss","미달"],["t20","20만 이상 대상"],["t10","10만 이상 대상"],["care","케어메이트 대상"],["paid","실적 있음"]];
-const fpass=(p,f)=>f==="all"||(f==="hit"&&p.allHit)||(f==="miss"&&!p.allHit)||(f==="t20"&&p.main==="20만 이상")||(f==="t10"&&p.main==="10만 이상")||(f==="care"&&p.care)||(f==="paid"&&p.perf>0);
+const FIL=[["all","전체"],["hit","목표 달성"],["miss","미달"],["t30","30만 이상 대상"],["care","케어메이트 대상"],["paid","실적 있음"]];
+const fpass=(p,f)=>f==="all"||(f==="hit"&&p.allHit)||(f==="miss"&&!p.allHit)||(f==="t30"&&p.main==="30만 이상")||(f==="care"&&p.care)||(f==="paid"&&p.perf>0);
 function renderP(all,brs){
   const base=scoped(all);
   const mgrs=[...new Set(base.map(p=>p.mgr))].sort((a,b)=>a.localeCompare(b,"ko"));
@@ -294,10 +295,11 @@ function renderP(all,brs){
   $("#cnt").textContent=`${list.length}명`;
   const curM=hym?+String(hym).slice(4,6):new Date().getMonth()+1;
   const wk=[0,1,2,3,4].filter(i=>all.some(p=>p.w[i]>0));   // 실적이 있는 주차만 열로 표시
-  $("#plist").innerHTML=`<div style="padding:12px 16px;border-bottom:1px solid var(--ln)"><b style="font-size:17px">${esc(selM==="전체"?"사용인 목록":selM+" 매니저 사용인 목록")}</b>${selM!=="전체"&&list[0]?nbtn(list[0],"📝 코칭노트"):""} <span class="mu">${[center!=="전체"?center+" 센터장":"",branch!=="전체"?bshort(branch):"",FIL.find(x=>x[0]===fil)[1]].filter(Boolean).join(" · ")} · ${list.length}명</span>${wk.length?"":` <span class="tag no">주차별 실적 자료 없음 — 엑셀 다시 올리기 필요</span>`}</div>`+(list.length?`<table><thead><tr><th>매니저</th><th>대리점(지사)</th><th>사용인</th><th>목표 구간</th><th class="n">가계약<br>건수</th>${hist.size?`<th class="n">${hl(2)}월<br>실적</th><th class="n">${hl(1)}월<br>실적</th>`:""}${wk.map(i=>`<th class="n">${curM}월<br>${i+1}주차</th>`).join("")}<th class="n">${curM}월<br>실적합계</th><th class="n">남은 금액</th><th>달성</th></tr></thead><tbody>${list.slice(0,400).map(p=>`<tr class="pr ${selCode===p.code?"sel":""}" data-p="${esc(p.code)}"><td>${esc(p.mgr)}</td><td>${esc(p.agency)}</td><td><b>${esc(p.name)}</b></td><td>${p.eff.map(e=>`<span class="tag ${e==="20만 이상"?"t20":""}">${e}</span>`).join("")}</td><td class="n"><b>${p.cc}</b></td>${hist.size?`<td class="n">${won(p.h2)}</td><td class="n">${won(p.h1)}</td>`:""}${wk.map(i=>`<td class="n">${won(p.w[i])}</td>`).join("")}<td class="n"><b>${p.perf?won(p.perf)+"원":"0원"}</b></td><td class="n">${p.allHit?"-":man(p.remain)}</td><td>${p.eff.map(e=>p.hit[e]?`<span class="tag ok2">${e} ✓</span>`:"").join("")||`<span class="tag no">미달</span>`}</td></tr>`).join("")}</tbody></table>${list.length>400?`<div class="empty">상위 400명만 표시했습니다. 조건을 좁혀 주세요.</div>`:""}`:`<div class="empty">조건에 맞는 사용인이 없습니다.</div>`);
+  const hasH=[1,2,3].map(k=>all.some(p=>p["h"+k])),hasP=perf.size>0,hasC=contracts.size>0;   // 자료가 없는 칸은 빈칸
+  $("#plist").innerHTML=`<div style="padding:12px 16px;border-bottom:1px solid var(--ln)"><b style="font-size:17px">${esc(selM==="전체"?"사용인 목록":selM+" 매니저 사용인 목록")}</b>${selM!=="전체"&&list[0]?nbtn(list[0],"📝 코칭노트"):""} <span class="mu">${[center!=="전체"?center+" 센터장":"",branch!=="전체"?bshort(branch):"",FIL.find(x=>x[0]===fil)[1]].filter(Boolean).join(" · ")} · ${list.length}명</span>${wk.length?"":` <span class="tag no">이번 달 실적(집계현황) 올리기 전</span>`}</div>`+(list.length?`<table><thead><tr><th>매니저</th><th>대리점(지사)</th><th>사용인</th><th>목표 구간</th><th class="n">가계약<br>건수</th><th class="n">${hl(3)}월<br>실적</th><th class="n">${hl(2)}월<br>실적</th><th class="n">${hl(1)}월<br>실적</th>${wk.map(i=>`<th class="n">${curM}월<br>${i+1}주차</th>`).join("")}<th class="n">${curM}월<br>실적합계</th><th class="n">남은 금액</th><th>달성</th></tr></thead><tbody>${list.slice(0,400).map(p=>`<tr class="pr ${selCode===p.code?"sel":""}" data-p="${esc(p.code)}"><td>${esc(p.mgr)}</td><td>${esc(p.agency)}</td><td><b>${esc(p.name)}</b></td><td>${p.eff.map(e=>`<span class="tag ${e==="30만 이상"?"t20":""}">${e}</span>`).join("")}</td><td class="n"><b>${hasC?p.cc:""}</b></td><td class="n">${hasH[2]?won(p.h3):""}</td><td class="n">${hasH[1]?won(p.h2):""}</td><td class="n">${hasH[0]?won(p.h1):""}</td>${wk.map(i=>`<td class="n">${won(p.w[i])}</td>`).join("")}<td class="n"><b>${hasP?won(p.perf)+"원":""}</b></td><td class="n">${!hasP?"":p.allHit?"-":man(p.remain)}</td><td>${!hasP?"":p.eff.map(e=>p.hit[e]?`<span class="tag ok2">${e} ✓</span>`:"").join("")||`<span class="tag no">미달</span>`}</td></tr>`).join("")}</tbody></table>${list.length>400?`<div class="empty">상위 400명만 표시했습니다. 조건을 좁혀 주세요.</div>`:""}`:`<div class="empty">조건에 맞는 사용인이 없습니다.</div>`);
   const p=selCode&&all.find(x=>x.code===selCode);
   $("#side").innerHTML=p?`<button class="xbtn" data-close="D" type="button">✕</button><h3>${esc(p.name)}</h3><div class="mu">${esc(p.agency)}</div>
-    <div class="kv"><span>코드</span><span>${esc(p.code)}</span><span>지점</span><span>${bshort(p.branch)} · 지점장 ${esc(p.head)}</span><span>매니저</span><span>${esc(p.mgr)}${p.center!=="미지정"?" ("+esc(p.center)+" 센터장)":""}</span><span>목표 구간</span><span>${p.eff.map(e=>`<span class="tag ${e==="20만 이상"?"t20":""}">${e}</span>`).join("")}</span>${hist.size?`<span>${hl(2)}월 실적</span><span><b>${won(p.h2)}원</b></span><span>${hl(1)}월 실적</span><span><b>${won(p.h1)}원</b></span>`:""}<span>주차별 실적</span><span>${wk.map(i=>`${i+1}주차 ${won(p.w[i])}원`).join("<br>")||"<span class=\"mu\">저장된 주차별 자료 없음<br>(goal-weeks.sql 실행 후 엑셀을 다시 올리면 표시됩니다)</span>"}</span><span>실적 합계</span><span><b>${won(p.perf)}원</b> (${p.cnt}건)</span><span>가계약 건수</span><span><b>${p.cc}건</b>${p.cc?`<br><span class="mu">설계중 ${p.cs[0]} · 심사중 ${p.cs[1]} · 심사완료 ${p.cs[2]} · 계약체결 ${p.cs[3]}</span>`:""}</span></div>
+    <div class="kv"><span>코드</span><span>${esc(p.code)}</span><span>지점</span><span>${bshort(p.branch)} · 지점장 ${esc(p.head)}</span><span>매니저</span><span>${esc(p.mgr)}${p.center!=="미지정"?" ("+esc(p.center)+" 센터장)":""}</span><span>목표 구간</span><span>${p.eff.map(e=>`<span class="tag ${e==="30만 이상"?"t20":""}">${e}</span>`).join("")}</span>${[3,2,1].map(k=>`<span>${hl(k)}월 실적</span><span><b>${hasH[k-1]?won(p["h"+k])+"원":""}</b></span>`).join("")}<span>주차별 실적</span><span>${wk.map(i=>`${i+1}주차 ${won(p.w[i])}원`).join("<br>")||""}</span><span>실적 합계</span><span>${hasP?`<b>${won(p.perf)}원</b> (${p.cnt}건)`:""}</span><span>가계약 건수</span><span><b>${hasC?p.cc+"건":""}</b>${p.cc?`<br><span class="mu">설계중 ${p.cs[0]} · 심사중 ${p.cs[1]} · 심사완료 ${p.cs[2]} · 계약체결 ${p.cs[3]}</span>`:""}</span></div>
     ${p.eff.map(e=>{const pc=Math.min(100,Math.round(p.perf/TH[e]*100));return `<div style="margin-top:10px"><b>${e}</b> <span class="mu">기준 ${won(TH[e])}원</span> ${p.hit[e]?`<span class="ok">✓ 달성</span>`:`<span class="tag no">${man(TH[e]-p.perf)} 남음</span>`}<div class="bar ${p.hit[e]?"g":""}"><i style="width:${pc}%"></i></div></div>`}).join("")}`
     :"";
   $("#ovD").hidden=!p;
@@ -483,7 +485,8 @@ async function load(){
     $("#notice").hidden=true;
   }catch(e){$("#notice").hidden=false;$("#notice").textContent="서버에서 자료를 불러오지 못했습니다. 수퍼베이스에서 goal.sql 을 실행했는지 확인해 주세요.";targets=[]}
   hist=new Map();hmeta=null;hym="";
-  try{const hr=await fetchAll("goal_hist");hr.forEach(x=>{hist.set(x.code,{m1:+x.m1||0,m2:+x.m2||0});if(!hym&&x.ym)hym=x.ym});const hm=await sb.from("goal_meta").select("*").eq("id","hist").maybeSingle();hmeta=hm.data}catch(e){}
+  try{const hr=await fetchAll("goal_hist");hr.forEach(x=>{hist.set(x.code,{m1:+x.m1||0,m2:+x.m2||0,m3:+x.m3||0});if(!hym&&x.ym)hym=x.ym});const hm=await sb.from("goal_meta").select("*").eq("id","hist").maybeSingle();hmeta=hm.data}catch(e){}
+  tym="";try{const tm=await sb.from("goal_meta").select("*").eq("id","month").maybeSingle();tym=(tm.data&&tm.data.file_name)||""}catch(e){}
   contracts=new Map();cmeta=null;
   try{const cr=await fetchAll("goal_contracts");cr.forEach(x=>contracts.set(x.code,{cnt:x.cnt||0,s:[x.s1||0,x.s2||0,x.s3||0,x.s4||0]}));const cm=await sb.from("goal_meta").select("*").eq("id","contract").maybeSingle();cmeta=cm.data}catch(e){}
   cmap=new Map();
@@ -500,68 +503,74 @@ async function load(){
 
 /* ---- 엑셀 올리기 (취합 + 집계현황) ---- */
 const cl=s=>String(s??"").replace(/\s+/g," ").trim();
-/* 목표 구분 문자열 → 목표 구간 목록
-   예) "20만 이상", "10만이상", "20만달성", "케어메이트", "①-10만 ②-20만 ③케어" (①=10만 이상, ②=20만 이상, ③=케어메이트) */
-function tiersOf(raw){
-  const s=String(raw||"").replace(/\s/g,"");
-  if(!s)return [];
-  const out=new Set();
-  if(/[①②③]/.test(s)){
-    if(s.includes("①"))out.add("10만 이상");
-    if(s.includes("②"))out.add("20만 이상");
-    if(s.includes("③")||s.includes("케어"))out.add("케어메이트");
-  }else{
-    if(s.includes("케어"))out.add("케어메이트");
-    if(s.includes("20만"))out.add("20만 이상");
-    if(s.includes("10만"))out.add("10만 이상");
-  }
-  return [...out];
-}
-function parseWorkbook(wb){
-  const sn=n=>wb.SheetNames.find(x=>x.replace(/\s/g,"").includes(n));
-  const s1=sn("취합"),s2=sn("집계현황");
-  if(!s1)throw new Error("「취합」 시트를 찾지 못했습니다.");
-  if(!s2)throw new Error("「집계현황」 시트를 찾지 못했습니다.");
-  const a=XLSX.utils.sheet_to_json(wb.Sheets[s1],{header:1,defval:""});
-  const hi=a.findIndex(r=>r.some(c=>cl(c)==="목표 구분")&&r.some(c=>cl(c)==="코드"));
-  if(hi<0)throw new Error("「취합」 시트에서 지점·코드·목표 구분 제목 줄을 찾지 못했습니다.");
-  const H=a[hi].map(cl),ix=n=>H.indexOf(n);
-  const col={branch:ix("지점"),head:ix("지점장"),mgr:ix("매니저"),agency:ix("지사"),code:ix("코드"),name:ix("사용인"),tier:ix("목표 구분")};
-  if(Object.values(col).some(v=>v<0))throw new Error("「취합」 시트의 제목(지점, 지점장, 매니저, 지사, 코드, 사용인, 목표 구분)이 맞지 않습니다.");
-  const note=col.tier+1,T=new Map();
+/* 취합 시트: 「케어메이트 도전」「30만원 이상 도전」 칸에 표시(Y, O, ㅇ, ✓, 0 등 무엇이든)가 있으면 대상. 둘 다 빈칸이면 제외 */
+const numv=v=>Number(String(v??"").replace(/,/g,""))||0;
+function parseTargets(a){
+  const hi=a.findIndex(r=>r.some(c=>cl(c).replace(/\s/g,"")==="사용인코드")&&r.some(c=>cl(c).includes("도전")));
+  if(hi<0)throw new Error("「취합」 시트에서 사용인코드·도전 제목 줄을 찾지 못했습니다.");
+  const H=a[hi].map(c=>cl(c).replace(/\s/g,""));
+  const col={branch:H.indexOf("지점"),head:H.indexOf("지점장"),mgr:H.findIndex(x=>x==="매니저명"||x==="매니저"),agency:H.findIndex(x=>x==="대리점지사명"||x==="지사"),code:H.indexOf("사용인코드"),name:H.findIndex(x=>x==="사용인명"||x==="사용인"),
+    care:H.findIndex(x=>x.includes("케어메이트")&&x.includes("도전")&&!x.includes("달성")),t30:H.findIndex(x=>x.includes("30만")&&x.includes("도전")&&!x.includes("달성"))};
+  if(["branch","mgr","agency","code","name","care","t30"].some(k=>col[k]<0))throw new Error("「취합」 시트의 제목(지점, 매니저명, 대리점지사명, 사용인코드, 사용인명, 케어메이트 도전, 30만원 이상 도전)이 맞지 않습니다.");
+  // "26.12월 실적" 형태의 열: 가장 최근 달 = 이번 달, 그 앞 두 달 = 전월·전전월
+  const months=H.map((x,i)=>{const m=x.match(/^(\d{2})\.(\d{1,2})월실적$/);return m?{ym:"20"+m[1]+String(m[2]).padStart(2,"0"),i}:null}).filter(Boolean).sort((x,y)=>y.ym.localeCompare(x.ym));
+  const T=new Map(),M=new Map();let skip=0;
   a.slice(hi+1).forEach(r=>{
-    const code=cl(r[col.code]);
-    if(!code)return;
-    tiersOf(cl(r[col.tier])).forEach(tier=>{
-      T.set(code+"|"+tier,{code,tier,branch:cl(r[col.branch]).replace(/지점$/,""),branch_head:cl(r[col.head]),manager:cl(r[col.mgr]),agency:cl(r[col.agency]),name:cl(r[col.name]),note:cl(r[note])});
-    });
+    const code=cl(r[col.code]);if(!/^\d{5,}$/.test(code))return;
+    const tiers=[];if(cl(r[col.care]))tiers.push("케어메이트");if(cl(r[col.t30]))tiers.push("30만 이상");
+    if(!tiers.length){skip++;return}
+    const agency=cl(r[col.agency]);
+    tiers.forEach(tier=>T.set(code+"|"+tier+"|"+agency,{code,tier,branch:cl(r[col.branch]).replace(/지점$/,""),branch_head:col.head>=0?cl(r[col.head]):"",manager:cl(r[col.mgr]),agency,name:cl(r[col.name]),note:""}));
+    const past=months.slice(1,4);
+    if(past.length&&past.some(x=>cl(r[x.i])!=="")&&!M.has(code))M.set(code,{code,name:cl(r[col.name]),ym:months[0].ym,m1:past[0]?numv(r[past[0].i]):0,m2:past[1]?numv(r[past[1].i]):0,m3:past[2]?numv(r[past[2].i]):0});
   });
-  const b=XLSX.utils.sheet_to_json(wb.Sheets[s2],{header:1,defval:""});
+  return {t:[...T.values()],h:[...M.values()],ym:months.length?months[0].ym:"",skip};
+}
+function parsePerf(b){
   const hb=b.findIndex(r=>cl(r[0]).includes("영업가족")&&r.some(c=>cl(c)==="실적계"));
   if(hb<0)throw new Error("「집계현황」 시트에서 영업가족조직코드·실적계 제목 줄을 찾지 못했습니다.");
   const HB=b[hb].map(cl),zi=HB.indexOf("실적계"),yi=HB.indexOf("건수계"),P=new Map();
   const wi=[1,2,3,4,5].map(n=>{const i=HB.findIndex(x=>x.includes(n+"주차")&&x.includes("실적"));return i>=0?i:18+n});   // 제목이 없으면 T~X 열(1~5주차)
-  const wn=r=>wi.map(i=>Number(String(r[i]??"").replace(/,/g,""))||0);
-  b.slice(hb+1).forEach(r=>{const code=cl(r[0]);if(!code)return;{const w=wn(r);P.set(code,{code,perf:Number(String(r[zi]).replace(/,/g,""))||0,cnt:yi>=0?(Number(r[yi])||0):0,w1:w[0],w2:w[1],w3:w[2],w4:w[3],w5:w[4]})}});
-  return {t:[...T.values()],p:[...P.values()]};
+  b.slice(hb+1).forEach(r=>{const code=cl(r[0]);if(!code)return;const w=wi.map(i=>numv(r[i]));P.set(code,{code,perf:numv(r[zi]),cnt:yi>=0?(Number(r[yi])||0):0,w1:w[0],w2:w[1],w3:w[2],w4:w[3],w5:w[4]})});
+  return [...P.values()];
+}
+function parseWorkbook(wb){
+  const sn=n=>wb.SheetNames.find(x=>x.replace(/\s/g,"").includes(n));
+  const s1=sn("취합"),s2=sn("집계현황");
+  if(!s1&&!s2)throw new Error("「취합」 또는 「집계현황」 시트를 찾지 못했습니다.");
+  const rows=s=>XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1,defval:""});
+  return {tg:s1?parseTargets(rows(s1)):null,p:s2?parsePerf(rows(s2)):null};
 }
 async function chunked(table,rows){for(let i=0;i<rows.length;i+=500){const {error}=await sb.from(table).insert(rows.slice(i,i+500));if(error)throw error}}
 async function upload(file){
   try{
     toast("엑셀을 읽는 중…");
     const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
-    const {t,p}=parseWorkbook(wb);
-    if(!t.length)throw new Error("목표 명단이 비어 있습니다.");
-    if(!confirm(`목표 ${t.length}건(사용인 ${new Set(t.map(x=>x.code)).size}명), 실적 ${p.length}건을 올립니다.\n지금 저장된 자료를 이 파일 내용으로 바꿉니다. 계속할까요?`))return;
+    const {tg,p}=parseWorkbook(wb);
+    if(tg&&!tg.t.length)throw new Error("도전 표시가 있는 대상자가 없습니다.");
+    const newMonth=!!(tg&&tg.ym&&tym&&tg.ym!==tym);   // 달이 바뀌면 지난달 진척은 비움
+    const lines=[];
+    if(tg){const people=new Set(tg.t.map(x=>x.code+"|"+x.agency)).size;
+      lines.push(`· 목표 대상 ${f0(people)}명 (케어메이트 ${f0(tg.t.filter(x=>x.tier==="케어메이트").length)} / 30만 이상 ${f0(tg.t.filter(x=>x.tier==="30만 이상").length)})`);
+      if(tg.skip)lines.push(`· 도전 표시가 없어 제외 ${f0(tg.skip)}줄`);
+      if(tg.h.length)lines.push(`· ${tg.ym.slice(4,6)*1}월 기준, 지난 3개월 실적 ${f0(tg.h.length)}명`)}
+    if(p)lines.push(`· 이번 달 실적(집계현황) ${f0(p.length)}건`);
+    else if(newMonth)lines.push("· 새 달 자료라서 저장돼 있던 지난달 진척(실적)은 비웁니다");
+    if(!confirm(`${lines.join("\n")}\n\n지금 저장된 ${tg?"목표":"실적"}를 이 파일 내용으로 바꿉니다. 계속할까요?`))return;
     toast("저장 중…");
-    let r=await sb.from("goal_targets").delete().neq("code","");if(r.error)throw r.error;
-    r=await sb.from("goal_perf").delete().neq("code","");if(r.error)throw r.error;
-    await chunked("goal_targets",t);await chunked("goal_perf",p);
-    r=await sb.from("goal_meta").upsert({id:"main",updated_at:new Date().toISOString(),updated_by:me,file_name:file.name,target_rows:t.length,perf_rows:p.length});if(r.error)throw r.error;
+    let r;
+    if(tg){
+      const old=await fetchAll("goal_targets");
+      r=await sb.from("goal_targets").delete().neq("code","");if(r.error)throw r.error;
+      try{await chunked("goal_targets",tg.t)}catch(e){await sb.from("goal_targets").delete().neq("code","");await chunked("goal_targets",old);throw e}   // 실패하면 이전 목표 복원
+      if(tg.h.length||newMonth){r=await sb.from("goal_hist").delete().neq("code","");if(r.error)throw r.error;if(tg.h.length)await chunked("goal_hist",tg.h)}
+      if(tg.ym){r=await sb.from("goal_meta").upsert({id:"month",file_name:tg.ym,updated_by:me,updated_at:new Date().toISOString()});if(r.error)throw r.error}
+    }
+    if(p||newMonth){r=await sb.from("goal_perf").delete().neq("code","");if(r.error)throw r.error;if(p)await chunked("goal_perf",p)}
+    r=await sb.from("goal_meta").upsert({id:"main",updated_at:new Date().toISOString(),updated_by:me,file_name:file.name,target_rows:tg?tg.t.length:(meta?meta.target_rows:0),perf_rows:p?p.length:0});if(r.error)throw r.error;
     toast("올렸습니다");await load();
-  }catch(e){alert("올리지 못했습니다.\n"+(e&&e.message?e.message:"잠시 후 다시 시도해 주세요.")+(/w[1-5]|column/i.test((e&&e.message)||"")?"\n\n수퍼베이스 SQL Editor에서 goal-weeks.sql 을 한 번 실행해 주세요(주차별 실적 저장 칸 추가).":""));load()}
+  }catch(e){const m=(e&&e.message)||"";alert("올리지 못했습니다.\n"+(m||"잠시 후 다시 시도해 주세요.")+(/duplicate key/i.test(m)?"\n\n수퍼베이스 SQL Editor에서 goal-2612.sql 을 한 번 실행해 주세요.":/w[1-5]|column/i.test(m)?"\n\n수퍼베이스 SQL Editor에서 goal-weeks.sql 을 한 번 실행해 주세요.":""));load()}
 }
-
 document.addEventListener("click",e=>{
   const nb=e.target.closest("[data-nm]");if(nb){openNote(nb.dataset.nm,nb.dataset.nb);return}
   const xc=e.target.closest("[data-close]");if(xc){if(xc.dataset.close==="N")closeNote();else{selCode=null;$("#ovD").hidden=true;render()}return}
@@ -579,10 +588,9 @@ $("#q").oninput=render;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#ovN").hidden)closeNote();else if(!$("#ovD").hidden){selCode=null;$("#ovD").hidden=true;render()}}});
 $("#upBtn").onclick=()=>$("#xf").click();
 $("#xf").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)upload(f)};
-const saveOpts=()=>{try{localStorage.setItem("goal.opts2",JSON.stringify({TH,DEDUPE}))}catch(e){}};
+const saveOpts=()=>{try{localStorage.setItem("goal.opts3",JSON.stringify({TH,DEDUPE}))}catch(e){}};
 $("#thC").onchange=e=>{TH["케어메이트"]=+e.target.value||0;saveOpts();render()};
-$("#th10").onchange=e=>{TH["10만 이상"]=+e.target.value||0;saveOpts();render()};
-$("#th20").onchange=e=>{TH["20만 이상"]=+e.target.value||0;saveOpts();render()};
+$("#th30").onchange=e=>{TH["30만 이상"]=+e.target.value||0;saveOpts();render()};
 $("#dedupe").onchange=e=>{DEDUPE=e.target.checked;saveOpts();render()};
 
 (async()=>{
