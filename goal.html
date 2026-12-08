@@ -297,10 +297,10 @@ function renderP(all,brs){
   const curM=hym?+String(hym).slice(4,6):new Date().getMonth()+1;
   const wk=[0,1,2,3,4];   // 1~5주차 열은 항상 표시 (실적 올리기 전에는 빈칸)
   const hasH=[1,2,3].map(k=>all.some(p=>p["h"+k])),hasP=perf.size>0,hasC=contracts.size>0;   // 자료가 없는 칸은 빈칸
-  $("#plist").innerHTML=`<div style="padding:12px 16px;border-bottom:1px solid var(--ln)"><b style="font-size:17px">${esc(selM==="전체"?"사용인 목록":selM+" 매니저 사용인 목록")}</b>${selM!=="전체"&&list[0]?nbtn(list[0],"📝 코칭노트"):""} <span class="mu">${[center!=="전체"?center+" 센터장":"",branch!=="전체"?bshort(branch):"",FIL.find(x=>x[0]===fil)[1]].filter(Boolean).join(" · ")} · ${list.length}명</span>${perf.size?"":` <span class="tag no">이번 달 실적(집계현황) 올리기 전</span>`}</div>`+(list.length?`<table><thead><tr><th>매니저</th><th>대리점(지사)</th><th>사용인</th><th>목표 구간</th><th class="n">가계약<br>건수</th><th class="n">${hl(3)}월<br>실적</th><th class="n">${hl(2)}월<br>실적</th><th class="n">${hl(1)}월<br>실적</th>${wk.map(i=>`<th class="n">${curM}월<br>${i+1}주차</th>`).join("")}<th class="n">${curM}월<br>실적합산</th><th class="n">남은 금액</th><th>달성</th></tr></thead><tbody>${list.slice(0,400).map(p=>`<tr class="pr ${selCode===p.code?"sel":""}" data-p="${esc(p.code)}"><td>${esc(p.mgr)}</td><td>${esc(p.agency)}</td><td><b>${esc(p.name)}</b></td><td>${p.eff.map(e=>`<span class="tag ${e==="30만 이상"?"t20":""}">${e}</span>`).join("")}</td><td class="n"><b>${hasC?p.cc:""}</b></td><td class="n">${hasH[2]?won(p.h3):""}</td><td class="n">${hasH[1]?won(p.h2):""}</td><td class="n">${hasH[0]?won(p.h1):""}</td>${wk.map(i=>`<td class="n">${hasP?won(p.w[i]):""}</td>`).join("")}<td class="n"><b>${hasP?won(p.perf)+"원":""}</b></td><td class="n">${!hasP?"":p.allHit?"-":man(p.remain)}</td><td>${!hasP?"":p.eff.map(e=>p.hit[e]?`<span class="tag ok2">${e} ✓</span>`:"").join("")||`<span class="tag no">미달</span>`}</td></tr>`).join("")}</tbody></table>${list.length>400?`<div class="empty">상위 400명만 표시했습니다. 조건을 좁혀 주세요.</div>`:""}`:`<div class="empty">조건에 맞는 사용인이 없습니다.</div>`);
+  $("#plist").innerHTML=`<div style="padding:12px 16px;border-bottom:1px solid var(--ln)"><b style="font-size:17px">${esc(selM==="전체"?"사용인 목록":selM+" 매니저 사용인 목록")}</b>${selM!=="전체"&&list[0]?nbtn(list[0],"📝 코칭노트"):""} <span class="mu">${[center!=="전체"?center+" 센터장":"",branch!=="전체"?bshort(branch):"",FIL.find(x=>x[0]===fil)[1]].filter(Boolean).join(" · ")} · ${list.length}명</span>${perf.size?"":` <span class="tag no">이번 달 실적(집계현황) 올리기 전</span>`}</div>`+(list.length?`<table><thead><tr><th>매니저</th><th>대리점(지사)</th><th>사용인</th><th>목표 구간</th><th class="n">가계약<br>건수</th><th class="n">${hl(2)}월<br>실적</th><th class="n">${hl(1)}월<br>실적</th>${wk.map(i=>`<th class="n">${curM}월<br>${i+1}주차</th>`).join("")}<th class="n">${curM}월<br>실적합산</th><th class="n">부족금액</th><th>달성</th></tr></thead><tbody>${list.slice(0,400).map(p=>`<tr class="pr ${selCode===p.code?"sel":""}" data-p="${esc(p.code)}"><td>${esc(p.mgr)}</td><td>${esc(p.agency)}</td><td><b>${esc(p.name)}</b></td><td>${p.eff.map(e=>`<span class="tag ${e==="30만 이상"?"t20":""}">${e}</span>`).join("")}</td><td class="n"><b>${hasC?p.cc:""}</b></td><td class="n">${hist.has(p.code)?won(p.h2):""}</td><td class="n">${hist.has(p.code)?won(p.h1):""}</td>${wk.map(i=>`<td class="n">${hasP?won(p.w[i]):""}</td>`).join("")}<td class="n"><b>${hasP?won(p.perf)+"원":""}</b></td><td class="n">${!hasP?"":p.allHit?"-":`<b style="color:var(--red)">${won(p.remain)}원</b>`}</td><td>${!hasP?"":p.eff.map(e=>p.hit[e]?`<span class="tag ok2">${e} ✓</span>`:"").join("")||`<span class="tag no">미달</span>`}</td></tr>`).join("")}</tbody></table>${list.length>400?`<div class="empty">상위 400명만 표시했습니다. 조건을 좁혀 주세요.</div>`:""}`:`<div class="empty">조건에 맞는 사용인이 없습니다.</div>`);
   const p=selCode&&all.find(x=>x.code===selCode);
   $("#side").innerHTML=p?`<button class="xbtn" data-close="D" type="button">✕</button><h3>${esc(p.name)}</h3><div class="mu">${esc(p.agency)}</div>
-    <div class="kv"><span>코드</span><span>${esc(p.code)}</span><span>지점</span><span>${bshort(p.branch)} · 지점장 ${esc(p.head)}</span><span>매니저</span><span>${esc(p.mgr)}${p.center!=="미지정"?" ("+esc(p.center)+" 센터장)":""}</span><span>목표 구간</span><span>${p.eff.map(e=>`<span class="tag ${e==="30만 이상"?"t20":""}">${e}</span>`).join("")}</span>${[3,2,1].map(k=>`<span>${hl(k)}월 실적</span><span><b>${hasH[k-1]?won(p["h"+k])+"원":""}</b></span>`).join("")}<span>주차별 실적</span><span>${wk.map(i=>`${i+1}주차 ${hasP?won(p.w[i])+"원":""}`).join("<br>")}</span><span>실적 합산</span><span>${hasP?`<b>${won(p.perf)}원</b> (${p.cnt}건)`:""}</span><span>가계약 건수</span><span><b>${hasC?p.cc+"건":""}</b>${p.cc?`<br><span class="mu">설계중 ${p.cs[0]} · 심사중 ${p.cs[1]} · 심사완료 ${p.cs[2]} · 계약체결 ${p.cs[3]}</span>`:""}</span></div>
+    <div class="kv"><span>코드</span><span>${esc(p.code)}</span><span>지점</span><span>${bshort(p.branch)} · 지점장 ${esc(p.head)}</span><span>매니저</span><span>${esc(p.mgr)}${p.center!=="미지정"?" ("+esc(p.center)+" 센터장)":""}</span><span>목표 구간</span><span>${p.eff.map(e=>`<span class="tag ${e==="30만 이상"?"t20":""}">${e}</span>`).join("")}</span>${[2,1].map(k=>`<span>${hl(k)}월 실적</span><span><b>${hasH[k-1]?won(p["h"+k])+"원":""}</b></span>`).join("")}<span>주차별 실적</span><span>${wk.map(i=>`${i+1}주차 ${hasP?won(p.w[i])+"원":""}`).join("<br>")}</span><span>실적 합산</span><span>${hasP?`<b>${won(p.perf)}원</b> (${p.cnt}건)`:""}</span><span>가계약 건수</span><span><b>${hasC?p.cc+"건":""}</b>${p.cc?`<br><span class="mu">설계중 ${p.cs[0]} · 심사중 ${p.cs[1]} · 심사완료 ${p.cs[2]} · 계약체결 ${p.cs[3]}</span>`:""}</span></div>
     ${p.eff.map(e=>{const pc=Math.min(100,Math.round(p.perf/TH[e]*100));return `<div style="margin-top:10px"><b>${e}</b> <span class="mu">기준 ${won(TH[e])}원</span> ${p.hit[e]?`<span class="ok">✓ 달성</span>`:`<span class="tag no">${man(TH[e]-p.perf)} 남음</span>`}<div class="bar ${p.hit[e]?"g":""}"><i style="width:${pc}%"></i></div></div>`}).join("")}`
     :"";
   $("#ovD").hidden=!p;
@@ -436,7 +436,7 @@ function parseHist(wb){
   const H=rows[hi].map(cl);
   const ix=n=>H.indexOf(n);
   let ci=ix("현재대리점설계사조직코드");if(ci<0)ci=ix("조직코드");
-  const ni=ix("현재대리점설계사조직명"),m1=ix("이전월인정실적"),m2=ix("전전월인정실적"),bi=ix("현재지점조직명"),yi=ix("기준년월");
+  const gi=ix("현재대리점지사명"),ni=ix("현재대리점설계사조직명"),m1=ix("이전월인정실적"),m2=ix("전전월인정실적"),bi=ix("현재지점조직명"),yi=ix("기준년월");
   if(ci<0)throw new Error("사용인 코드 열(현재대리점설계사조직코드)을 찾지 못했습니다.");
   if(m2<0)throw new Error("「전전월인정실적」 열을 찾지 못했습니다.");
   const by=new Map();let total=0,ym="";
@@ -447,7 +447,7 @@ function parseHist(wb){
     if(!ym&&yi>=0)ym=String(r[yi]??"").trim();
     const n1=Number(String(r[m1]??"").replace(/,/g,""))||0,n2=Number(String(r[m2]??"").replace(/,/g,""))||0;
     const o=by.get(code);
-    if(o){o.m1+=n1;o.m2+=n2}else by.set(code,{code,name:ni>=0?String(r[ni]??"").trim():"",m1:n1,m2:n2});
+    if(o){o.m1+=n1;o.m2+=n2}else by.set(code,{code,name:ni>=0?String(r[ni]??"").trim():"",ag:gi>=0?String(r[gi]??"").trim():"",m1:n1,m2:n2});
   }
   return {list:[...by.values()],total,ym};
 }
@@ -458,13 +458,18 @@ async function uploadHist(file){
     const wb=XLSX.read(await file.arrayBuffer(),{type:"array",dense:true});
     const {list,total,ym}=parseHist(wb);
     if(!list.length)throw new Error("중부GA 자료를 찾지 못했습니다.");
-    const known=new Set(targets.map(x=>x.code)),hit=list.filter(o=>known.has(o.code));
+    // 목표 대상과 사용인코드·이름·대리점지사 대조
+    const nk=s=>String(s||"").replace(/\s/g,""),ak2=s=>String(s||"").replace(/주식회사|\(주\)|㈜|\s|_|\(|\)|-/g,"");
+    const tm=new Map();targets.forEach(x=>{if(!tm.has(x.code))tm.set(x.code,{names:new Set(),ags:new Set(),name:x.name});tm.get(x.code).names.add(nk(x.name));tm.get(x.code).ags.add(ak2(x.agency))});
+    const nameBad=[],agDiff=[];let hit=[];
+    list.forEach(o=>{const t=tm.get(o.code);if(!t)return;if(o.name&&!t.names.has(nk(o.name))){nameBad.push(`${t.name}→${o.name}(${o.code})`);return}hit.push(o);if(o.ag&&!t.ags.has(ak2(o.ag)))agDiff.push(o.name)});
+    const missing=tm.size-hit.length-nameBad.length,bad=new Set(list.filter(o=>tm.has(o.code)&&!hit.includes(o)).map(o=>o.code));
     const c=ym?+ym.slice(4,6):0,l1=c?((c+10)%12)+1:"전월",l2=c?((c+9)%12)+1:"전전월";
     const s1=list.reduce((s,o)=>s+o.m1,0),s2=list.reduce((s,o)=>s+o.m2,0);
-    if(!confirm(`전월·전전월 인정실적${ym?" (기준년월 "+ym+")":""}\n중부GA 사용인 ${f0(list.length)}명 (전체 ${f0(total)}줄 중)\n\n· ${l2}월 실적(전전월) 합계 ${f0(s2)}원\n· ${l1}월 실적(전월) 합계 ${f0(s1)}원\n\n목표 대상 사용인과 맞는 코드: ${f0(hit.length)}명\n지금 저장된 전월·전전월 실적은 이 파일 내용으로 바뀝니다. 계속할까요?`))return;
+    if(!confirm(`전월·전전월 인정실적${ym?" (기준년월 "+ym+")":""}\n중부GA 사용인 ${f0(list.length)}명 (전체 ${f0(total)}줄 중)\n\n· ${l2}월 실적(전전월) 합계 ${f0(s2)}원\n· ${l1}월 실적(전월) 합계 ${f0(s1)}원\n\n[목표 대상 대조]\n· 코드·이름 일치 ${f0(hit.length)}명 (이 중 대리점지사가 다름 ${agDiff.length}명)\n· 이름이 달라 반영 안 함 ${nameBad.length}명${nameBad.length?": "+nameBad.slice(0,5).join(", ")+(nameBad.length>5?" 외":""):""}\n· 파일에 코드 없음 ${f0(missing)}명\n지금 저장된 전월·전전월 실적은 이 파일 내용으로 바뀝니다. 계속할까요?`))return;
     toast("저장 중…");
     let r=await sb.from("goal_hist").delete().neq("code","");if(r.error)throw r.error;
-    const out=list.map(o=>({code:o.code,name:o.name,ym,m1:o.m1,m2:o.m2}));
+    const out=list.filter(o=>!bad.has(o.code)).map(o=>({code:o.code,name:o.name,ym,m1:o.m1,m2:o.m2}));
     for(let i=0;i<out.length;i+=500){r=await sb.from("goal_hist").insert(out.slice(i,i+500));if(r.error)throw r.error}
     r=await sb.from("goal_meta").upsert({id:"hist",updated_at:new Date().toISOString(),updated_by:me,file_name:file.name,target_rows:list.length,perf_rows:total});if(r.error)throw r.error;
     toast("올렸습니다");await load();
@@ -527,12 +532,19 @@ function parseTargets(a){
   });
   return {t:[...T.values()],h:[...M.values()],ym:months.length?months[0].ym:"",skip};
 }
+/* 실적 집계 시트: 「영업가족 조직코드」(사용인 코드) 기준, 실적_1~5주차 + 실적계. 열 위치가 달라도 제목으로 찾음 */
 function parsePerf(b){
-  const hb=b.findIndex(r=>cl(r[0]).includes("영업가족")&&r.some(c=>cl(c)==="실적계"));
-  if(hb<0)throw new Error("「집계현황」 시트에서 영업가족조직코드·실적계 제목 줄을 찾지 못했습니다.");
-  const HB=b[hb].map(cl),zi=HB.indexOf("실적계"),yi=HB.indexOf("건수계"),P=new Map();
-  const wi=[1,2,3,4,5].map(n=>{const i=HB.findIndex(x=>x.includes(n+"주차")&&x.includes("실적"));return i>=0?i:18+n});   // 제목이 없으면 T~X 열(1~5주차)
-  b.slice(hb+1).forEach(r=>{const code=cl(r[0]);if(!code)return;const w=wi.map(i=>numv(r[i]));P.set(code,{code,perf:numv(r[zi]),cnt:yi>=0?(Number(r[yi])||0):0,w1:w[0],w2:w[1],w3:w[2],w4:w[3],w5:w[4]})});
+  const nz=c=>String(c??"").replace(/\s+/g,"");
+  const hb=b.findIndex(r=>Array.from(r,nz).some(x=>x.includes("영업가족")&&x.includes("코드"))&&Array.from(r,nz).includes("실적계"));
+  if(hb<0)throw new Error("실적 시트에서 「영업가족조직코드」·「실적계」 제목 줄을 찾지 못했습니다.");
+  const HB=Array.from(b[hb],nz),ci=HB.findIndex(x=>x.includes("영업가족")&&x.includes("코드")),zi=HB.indexOf("실적계"),yi=HB.indexOf("건수계"),P=new Map();
+  const wi=[1,2,3,4,5].map(n=>HB.findIndex(x=>x.includes(n+"주차")&&x.startsWith("실적")));
+  b.slice(hb+1).forEach(r=>{
+    const code=nz(r[ci]);if(!/^\d{5,}$/.test(code))return;
+    const o=P.get(code)||{code,perf:0,cnt:0,w1:0,w2:0,w3:0,w4:0,w5:0};   // 같은 코드가 여러 줄이면 합산
+    o.perf+=numv(r[zi]);o.cnt+=yi>=0?numv(r[yi]):0;wi.forEach((i,k)=>{if(i>=0)o["w"+(k+1)]+=numv(r[i])});
+    P.set(code,o);
+  });
   return [...P.values()];
 }
 function parseWorkbook(wb){
@@ -555,9 +567,10 @@ async function upload(file){
       lines.push(`· 목표 대상 ${f0(people)}명 (케어메이트 ${f0(tg.t.filter(x=>x.tier==="케어메이트").length)} / 30만 이상 ${f0(tg.t.filter(x=>x.tier==="30만 이상").length)})`);
       if(tg.skip)lines.push(`· 도전 표시가 없어 제외 ${f0(tg.skip)}줄`);
       if(tg.h.length)lines.push(`· ${tg.ym.slice(4,6)*1}월 기준, 지난 3개월 실적 ${f0(tg.h.length)}명`)}
-    if(p)lines.push(`· 이번 달 실적(집계현황) ${f0(p.length)}건`);
+    if(p){const tc=new Set((tg?tg.t:targets).map(x=>x.code)),hit=p.filter(x=>tc.has(x.code));
+      lines.push(`· 이번 달 실적 ${f0(p.length)}명 중 목표 대상 ${f0(hit.length)}명 (대상 실적 합계 ${f0(hit.reduce((s,x)=>s+x.perf,0))}원)`)}
     else if(newMonth)lines.push("· 새 달 자료라서 저장돼 있던 지난달 진척(실적)은 비웁니다");
-    if(!confirm(`${lines.join("\n")}\n\n지금 저장된 ${tg?"목표":"실적"}를 이 파일 내용으로 바꿉니다. 계속할까요?`))return;
+    if(!confirm(`${lines.join("\n")}\n\n지금 저장된 ${tg?"목표를":"실적을"} 이 파일 내용으로 바꿉니다. 계속할까요?`))return;
     toast("저장 중…");
     let r;
     if(tg){
