@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="센터장">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<title>30만 이상 타겟</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f4f4f2;--sf:#fff;--ink:#1b1b1b;--mu:#6a6a68;--ln:#dedcd8;--red:#c8281e;--reds:#fbecea;--grn:#1f7a4d;--grns:#e3f3ea;--warn:#a8720a;--warns:#fbf0d8;--bl:#2f6fb0;--bls:#e3eefa}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+header.hd{background:#000;color:#fff;padding:14px 24px 16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.hd .sm{font-size:11px;color:#ffb3a8;font-style:italic}
+.hd h1{margin:0;font-size:24px;font-weight:800}.hd h1 b{color:#ff5a4a}
+.hd .sub{font-size:13px;color:#cfcfcf;margin-top:2px}
+.hd .acts{display:flex;gap:8px;flex-wrap:wrap}
+.hbtn{border:1px solid #bbb;background:transparent;color:#fff;border-radius:6px;padding:7px 14px;cursor:pointer;font:inherit;font-size:14px;text-decoration:none}
+.hbtn.p{background:var(--red);border-color:var(--red)}
+.hubnav{display:flex;gap:6px;padding:10px 24px 0;background:#fff;border-bottom:3px solid #c8281e;overflow-x:auto}
+.hubnav a{border:1px solid #dedcd8;border-bottom:0;background:#f0efec;border-radius:8px 8px 0 0;padding:8px 18px;font-size:14px;color:#6a6a68;white-space:nowrap;font-weight:700;text-decoration:none;margin-bottom:-3px}
+.hubnav a.on{background:#fff;color:#c8281e;border-color:#c8281e;border-bottom:3px solid #fff}
+.wrap{max-width:1700px;margin:0 auto;padding:18px 20px 60px;display:grid;gap:16px}
+.mu{color:var(--mu);font-size:13px}
+.lbl{font-weight:800;font-size:14px;padding-left:8px;border-left:3px solid var(--ln);margin-right:6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{border:1px solid var(--ln);background:var(--sf);border-radius:999px;padding:7px 16px;font-size:14px;cursor:pointer}
+.pill small{color:var(--mu);margin-left:4px;font-size:12px}
+.pill.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.pill.on small{color:#ffd9d4}
+input,select,textarea{font:inherit;color:inherit;background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi .l{font-size:13px;color:var(--mu);font-weight:700}
+.kpi .b{font-size:28px;font-weight:800;line-height:1.2}.kpi .b small{font-size:14px;color:var(--mu);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;background:#ece9e4;color:var(--ink)}
+.chip.k{background:var(--bls);color:var(--bl)}
+/* 지사 카드 */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ag{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:14px 16px;cursor:pointer}
+.ag:hover{border-color:var(--red);background:#fffaf9}
+.ag h3{margin:0 0 6px;font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
+.ag .cnts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.ag .cnts div{background:#f6f4f0;border-radius:8px;padding:6px 2px;font-size:12px;color:var(--mu)}
+.ag .cnts b{display:block;font-size:20px;color:var(--ink)}
+.crumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.crumb h2{margin:0;font-size:20px}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cat{border:1px solid var(--ln);background:#f0efec;border-radius:10px;padding:10px 18px;cursor:pointer;font-weight:700;color:var(--mu);font-size:15px}
+.cat.on{background:var(--red);border-color:var(--red);color:#fff}
+.cat small{margin-left:6px;font-size:13px;opacity:.85}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:#f3f2ef;text-align:left;font-size:13px;padding:10px 6px;border-top:2px solid #555;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--ln);vertical-align:middle;white-space:nowrap}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+td.ed{cursor:pointer}td.ed:hover{background:#fff6d8}
+tr.pr:hover td{background:#fbf3f2}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700;background:#ece9e4;color:var(--mu);margin-right:3px}
+.tag.ok2{background:var(--grns);color:var(--grn)}.tag.no{background:var(--warns);color:var(--warn)}
+.sel2{padding:4px 6px;font-size:13px;border-radius:6px}
+.sel2.warn{border-color:var(--red);background:var(--reds)}
+.sbtn{border:1px solid var(--ln);background:var(--sf);border-radius:6px;padding:2px 9px;cursor:pointer;font:inherit;font-size:12px}.sbtn.d{color:var(--red)}
+.btnp{background:var(--red);border:1px solid var(--red);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;font-weight:700}
+.nbtn{background:#1b1b1b;color:#fff;border:0;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px;font-weight:700}
+.snip{max-width:200px;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:var(--mu)}
+.empty{padding:30px;text-align:center;color:var(--mu)}
+#notice{background:var(--warns);color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;color:#fff;padding:10px 16px;border-radius:8px;z-index:60}
+.ov{position:fixed;inset:0;background:rgba(6,14,16,.5);display:flex;justify-content:center;align-items:center;padding:16px;z-index:40}
+.dlg{background:#fff;border-radius:14px;width:min(620px,100%);max-height:92vh;overflow:auto;padding:20px;position:relative}
+.xbtn{position:absolute;right:12px;top:10px;border:1px solid var(--ln);background:#fff;border-radius:6px;padding:2px 9px;font:inherit;cursor:pointer}
+.nf{display:grid;gap:8px}.nf .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nf label{display:grid;gap:3px;font-size:12px;color:var(--mu)}
+.nf textarea{width:100%;min-height:100px;resize:vertical;line-height:1.5}
+.nf input,.nf select{width:100%}
+.nh .it{border-top:1px solid var(--ln);padding:8px 0;display:grid;gap:3px;font-size:14px}
+.nh .mt{font-size:12px;color:var(--mu);display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center}
+.nh p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.res{max-height:220px;overflow:auto;border:1px solid var(--ln);border-radius:8px}
+.rs{padding:7px 10px;border-bottom:1px solid var(--ln);cursor:pointer;font-size:14px}
+.rs:hover{background:#fbf3f2}.rs.on{background:var(--reds);border-left:4px solid var(--red)}
+.rs small{color:var(--mu);display:block}
+@media(max-width:700px){
+ header.hd{padding:12px 14px}.hd h1{font-size:19px}
+ .hubnav{padding:8px 10px 0;gap:4px}.hubnav a{padding:7px 12px;font-size:13px}
+ .wrap{padding:12px 10px 50px;gap:12px}
+ input,select,textarea{font-size:16px}
+ .kpi .b{font-size:22px}
+ table{min-width:900px}
+ .cat{padding:8px 12px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div>
+    <div class="sm">30% 성장을 위하여!</div>
+    <h1><b>중부GA본부</b> 30만 이상 타겟</h1>
+    <div class="sub" id="metaLine">불러오는 중…</div>
+  </div>
+  <div class="acts">
+    <a class="hbtn" href="index.html">← 센터장 업무허브</a>
+    <a class="hbtn" href="touch.html">🤝 터치노트 현황</a>
+    <button class="hbtn" id="carryBtn" type="button" title="지난 달에 잡은 대상자를 이번 달로 복사">📥 지난달 대상자 가져오기</button>
+  </div>
+</header>
+<nav class="hubnav"><a href="index.html">🏠 홈</a><a href="index.html#mgr">🧑‍💼 신입지점장 OJT</a><a href="index.html#stf">🧑‍🎓 신입매니저 OJT</a><a href="index.html#mon">📅 월간활동일정</a><a href="coaching.html">📝 매니저코칭노트</a><a href="goal.html">🎯 매니저목표진척</a><a href="golden.html">🏅 본부골든룰</a><a href="spot.html">🎁 매니저스팟시상</a><a href="target.html" class="on">🔥 30만 타겟</a><a href="touch.html">🤝 터치노트</a></nav>
+<div class="wrap">
+  <div id="notice" class="card" hidden></div>
+  <div class="pills"><span class="lbl">센터장</span><span id="centers" class="pills"></span></div>
+  <div class="pills"><span class="lbl">대상 월</span><select id="selYm"></select><span class="mu" id="ymNote"></span></div>
+  <div class="kpis" id="kpis"></div>
+  <div id="body"></div>
+</div>
+
+<div class="ov" id="ovA" hidden><div class="dlg" id="dA"></div></div>
+<div class="ov" id="ovN" hidden><div class="dlg" id="dN"></div></div>
+<datalist id="agList"></datalist>
+<script>
+const SUPA_URL="https://usxzzgkewedyxrkkzudc.supabase.co";
+const SUPA_KEY="sb_publishable_t_h3yZy5I8_k6UK3qaLIeA_V9CU1-E2";
+const NAME_BY_EMAIL={"gjdmswo@center-hub.app":"허은재","ghddudal@center-hub.app":"홍영미","whthgus@center-hub.app":"조소현","rlaalthd@center-hub.app":"김미송","dlthdbs@center-hub.app":"이소윤","dldmswjd@center-hub.app":"이은정","rhqjatjr@center-hub.app":"고범석","alsgidrl@center-hub.app":"민향기","rlatnsk@center-hub.app":"김수나","dlwlgp@center-hub.app":"이지혜","rlaekgp@center-hub.app":"김다혜","dlwlgP@center-hub.app":"이지혜","rlaekgP@center-hub.app":"김다혜","master@center-hub.app":"마스터"};
+const CENTERS=["조소현","허은재","홍영미","이은정","김미송","김수나","이지혜","김다혜"];
+const RIVALS=["KB","DB","삼성","현대"];
+const CATS=[["신규","신규사용인"],["당사","당사 30만이상 고능률자"],["타사","타사 30만이상 고능률자"]];
+const METHODS=["방문","유선","문자·카톡","식사·미팅","기타"];
+const TH30=300000;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const won=n=>Math.round(n||0).toLocaleString("ko-KR");
+const today=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2500)}
+let sb,me="",center=CENTERS[0],agency=null,cat="당사",ym="",curYM="",TT=[],TA=[],people=[],perf=new Map(),hist=new Map(),notes=new Map();
+
+const mlabel=y=>(y.slice(0,4)!==curYM.slice(0,4)?y.slice(0,4)+"년 ":"")+(+y.slice(4,6))+"월";
+const hl=k=>((+curYM.slice(4,6)-k-1+12)%12)+1;   // k=1 전월, k=2 전전월
+const pk=r=>r.code+"|"+r.agency;
+const catName=k=>(CATS.find(c=>c[0]===k)||[k,k])[1];
+async function fetchAll(table,cols){
+  let out=[];
+  for(let f=0;;f+=1000){const {data,error}=await sb.from(table).select(cols||"*").range(f,f+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break}
+  return out;
+}
+const SQLMSG="수퍼베이스 SQL Editor에서 touch.sql 을 한 번 실행해 주세요.";
+async function load(){
+  const nt=$("#notice");nt.hidden=true;
+  try{TT=await fetchAll("touch_targets");TA=await fetchAll("touch_agencies")}catch(e){TT=[];TA=[];nt.hidden=false;nt.textContent="저장소를 찾지 못했습니다. "+SQLMSG}
+  let gt=[],gp=[],gh=[],tym="",hym="";
+  try{gt=await fetchAll("goal_targets","code,name,agency,branch,manager")}catch(e){}
+  try{gp=await fetchAll("goal_perf")}catch(e){}
+  try{gh=await fetchAll("goal_hist")}catch(e){}
+  try{const tm=await sb.from("goal_meta").select("*").eq("id","month").maybeSingle();tym=(tm.data&&tm.data.file_name)||""}catch(e){}
+  perf=new Map(gp.map(r=>[r.code,{perf:+r.perf||0,w:[+r.w1||0,+r.w2||0,+r.w3||0,+r.w4||0,+r.w5||0]}]));
+  hist=new Map();gh.forEach(x=>{hist.set(x.code,{m1:+x.m1||0,m2:+x.m2||0});if(!hym&&x.ym)hym=x.ym});
+  curYM=/^\d{6}$/.test(tym)?tym:/^\d{6}$/.test(hym)?hym:today().slice(0,4)+today().slice(5,7);
+  if(!ym)ym=curYM;
+  const m=new Map();
+  gt.forEach(r=>{const k=r.code+"|"+(r.agency||"");if(!m.has(k))m.set(k,{code:r.code,name:r.name||"",agency:r.agency||"",branch:(r.branch||"").replace(/지점$/,""),mgr:r.manager||""})});
+  TT.forEach(r=>{const k=pk(r);if(!m.has(k))m.set(k,{code:r.code,name:r.name,agency:r.agency,branch:r.branch,mgr:r.mgr})});
+  people=[...m.values()];
+  $("#agList").innerHTML=[...new Set(people.map(p=>p.agency).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko")).map(a=>`<option value="${esc(a)}">`).join("");
+  await loadNotes();
+  $("#metaLine").textContent=`${mlabel(curYM)} 기준 · 센터장 → 지사 → 신규 / 당사 / 타사 30만 이상 고능률자`;
+  render();
+}
+async function loadNotes(){
+  notes=new Map();
+  try{const r=await fetchAll("touch_notes","id,code,note_date,note,method,written_by");
+    r.sort((a,b)=>b.note_date.localeCompare(a.note_date));
+    r.forEach(n=>{if(!notes.has(n.code))notes.set(n.code,[]);notes.get(n.code).push(n)})}catch(e){}
+}
+/* 실적: 직접 입력한 값이 있으면 그 값, 없으면 올려 둔 자료(매니저목표진척)에서 코드로 찾음 */
+function val(r,f){
+  const k={m2:"perf_m2",m1:"perf_m1",cur:"perf_cur"}[f];
+  if(r[k]!==null&&r[k]!==undefined)return {v:+r[k],man:true};
+  const hh=hist.get(r.code),pf=perf.get(r.code);
+  if(f==="m2")return hh?{v:hh.m2}:null;
+  if(f==="m1")return hh?{v:hh.m1}:null;
+  return pf?{v:pf.perf}:null;
+}
+const inRows=()=>TT.filter(r=>r.ym===ym&&r.center===center);
+const agenciesOf=()=>[...new Set([...TA.filter(a=>a.center===center).map(a=>a.agency),...TT.filter(r=>r.center===center).map(r=>r.agency)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));
+
+/* ---- 화면 ---- */
+function render(){
+  const months=[...new Set([...TT.map(r=>r.ym),curYM])].sort().reverse();
+  $("#selYm").innerHTML=months.map(y=>`<option value="${y}" ${y===ym?"selected":""}>${mlabel(y)}${y===curYM?" (이번 달)":""}</option>`).join("");
+  $("#centers").innerHTML=CENTERS.map(c=>`<button type="button" class="pill ${center===c?"on":""}" data-c="${c}">${c}<small>${TT.filter(r=>r.ym===ym&&r.center===c).length}</small></button>`).join("");
+  const isCur=ym===curYM;
+  $("#ymNote").textContent=isCur?"":"지난 달 대상 보기 — 실적은 이번 달 기준이라 표시하지 않습니다.";
+  const rows=inRows();
+  const scope=agency===null?rows:rows.filter(r=>r.agency===agency);
+  const hit=scope.filter(r=>{const v=val(r,"cur");return v&&v.v>=TH30}).length;
+  const touched=scope.filter(r=>(notes.get(r.code)||[]).some(n=>n.note_date.slice(0,7).replace("-","")===ym)).length;
+  const ct=k=>scope.filter(r=>r.kind===k).length;
+  $("#kpis").innerHTML=`<div class="card kpi"><div class="l">${agency===null?center+" 센터장 타겟":esc(agency)}</div><div class="b">${scope.length}<small>명</small></div><div class="chips"><span class="chip">신규 ${ct("신규")}</span><span class="chip">당사 ${ct("당사")}</span><span class="chip k">타사 ${ct("타사")}</span></div></div>
+   <div class="card kpi"><div class="l">타사 고능률 회사</div><div class="b">${ct("타사")}<small>명</small></div><div class="chips">${RIVALS.map(x=>`<span class="chip k">${x} ${scope.filter(r=>r.kind==="타사"&&r.rival===x).length}</span>`).join("")}${scope.filter(r=>r.kind==="타사"&&!r.rival).length?`<span class="chip">미선택 ${scope.filter(r=>r.kind==="타사"&&!r.rival).length}</span>`:""}</div></div>
+   <div class="card kpi"><div class="l">이번 달 30만 달성 / 미달성</div><div class="b">${isCur?`<span style="color:var(--grn)">${hit}</span><small> / </small><span style="color:var(--red)">${scope.length-hit}</span>`:"-"}<small>${isCur?" 명":""}</small></div></div>
+   <div class="card kpi"><div class="l">${mlabel(ym)} 터치한 사람</div><div class="b">${touched}<small> / ${scope.length}명</small></div></div>`;
+  $("#body").innerHTML=agency===null?agencyCards(rows):agencyView(rows.filter(r=>r.agency===agency));
+}
+function agencyCards(rows){
+  const ags=agenciesOf();
+  const add=`<div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>➕ 대리점 지사 추가</b><input id="newAg" list="agList" placeholder="대리점 지사명 입력 또는 선택" style="flex:1;min-width:220px"><button type="button" class="btnp" data-addag="1">추가</button></div>`;
+  if(!ags.length)return add+`<div class="empty">${center} 센터장이 관리하는 지사가 아직 없습니다.<br>위에서 <b>대리점 지사</b>를 추가하거나 <b>지난달 대상자 가져오기</b>를 눌러 주세요.</div>`;
+  return add+`<div class="agrid" style="margin-top:12px">${ags.map(a=>{
+    const r=rows.filter(x=>x.agency===a),c=k=>r.filter(x=>x.kind===k).length;
+    const hit=ym===curYM?r.filter(x=>{const v=val(x,"cur");return v&&v.v>=TH30}).length:0;
+    return `<div class="ag" data-ag="${esc(a)}"><h3>🏢 ${esc(a)}</h3><div class="cnts"><div><b>${c("신규")}</b>신규사용인</div><div><b>${c("당사")}</b>당사 고능률</div><div><b>${c("타사")}</b>타사 고능률</div></div><div class="mu" style="margin-top:6px">${ym===curYM?`30만 달성 <b style="color:var(--grn)">${hit}</b>명 · 미달성 <b style="color:var(--red)">${r.length-hit}</b>명`:`${r.length}명`}</div></div>`}).join("")}</div>`;
+}
+function agencyView(rows){
+  const isCur=ym===curYM,curM=+curYM.slice(4,6);
+  const list=rows.filter(r=>r.kind===cat).sort((a,b)=>(a.rival||"").localeCompare(b.rival||"","ko")||a.name.localeCompare(b.name,"ko"));
+  const head=`<div class="crumb"><button type="button" class="sbtn" data-back="1">← 지사 목록</button><h2>🏢 ${esc(agency)}</h2><span class="mu">${center} 센터장 · ${mlabel(ym)}</span><span style="margin-left:auto;display:flex;gap:6px"><button type="button" class="btnp" data-add="1">➕ 사용인 추가</button><button type="button" class="sbtn d" data-delag="1">지사 삭제</button></span></div>
+   <div class="cats" style="margin:12px 0">${CATS.map(([k,l])=>`<button type="button" class="cat ${cat===k?"on":""}" data-cat="${k}">${l}<small>${rows.filter(r=>r.kind===k).length}명</small></button>`).join("")}</div>`;
+  const th=`<th>구분</th><th>사용인</th><th>담당 매니저</th>${isCur?`<th class="n">${hl(2)}월<br>실적</th><th class="n">${hl(1)}월<br>실적</th>${[1,2,3,4,5].map(i=>`<th class="n">${curM}월<br>${i}주차</th>`).join("")}<th class="n">${curM}월 당사<br>실적</th><th class="n">부족금액<br>(30만 기준)</th><th>달성</th>`:""}<th>최근 터치</th><th></th><th>터치노트</th>`;
+  const cell=(r,f)=>{const x=val(r,f);return `<td class="n ed" data-ov="${r.id}|${f}" title="눌러서 직접 입력">${x?won(x.v)+(x.man?" ✎":""):`<span class="mu">입력</span>`}</td>`};
+  const tbl=list.length?`<div class="card tw" style="padding:0"><table><thead><tr>${th}</tr></thead><tbody>${list.map(r=>{
+    const pf=perf.get(r.code),ns=notes.get(r.code)||[],ln=ns[0],cv=val(r,"cur");
+    const sel=`<select class="sel2" data-kind="${r.id}">${CATS.map(([k,l])=>`<option value="${k}" ${r.kind===k?"selected":""}>${k==="신규"?"신규":k}</option>`).join("")}</select>`+(r.kind==="타사"?` <select class="sel2 ${r.rival?"":"warn"}" data-rival="${r.id}"><option value="">회사 선택</option>${RIVALS.map(x=>`<option ${r.rival===x?"selected":""}>${x}</option>`).join("")}</select>`:"");
+    const pc=isCur?`${cell(r,"m2")}${cell(r,"m1")}${[0,1,2,3,4].map(i=>`<td class="n">${pf?won(pf.w[i]):""}</td>`).join("")}${cell(r,"cur")}<td class="n">${cv?(cv.v>=TH30?"-":`<b style="color:var(--red)">${won(TH30-cv.v)}원</b>`):""}</td><td>${cv?(cv.v>=TH30?`<span class="tag ok2">30만 달성 ✓</span>`:`<span class="tag no">미달성</span>`):""}</td>`:"";
+    return `<tr class="pr"><td>${sel}</td><td><b>${esc(r.name)}</b> <span class="mu">${esc(r.code)}</span></td><td>${esc(r.mgr)}${r.branch?` <span class="mu">${esc(r.branch)}지점</span>`:""}</td>${pc}<td>${ln?`<div class="snip" title="${esc(ln.note)}">${esc(ln.note_date.slice(5))} ${esc(ln.note)}</div>`:""}</td><td><button type="button" class="sbtn d" data-del="${r.id}">삭제</button></td><td><button type="button" class="nbtn" data-note="${r.id}">📝 터치노트${ns.length?` ${ns.length}`:""}</button></td></tr>`}).join("")}</tbody></table></div>`
+    :`<div class="card empty">${catName(cat)}가 아직 없습니다.<br><b>➕ 사용인 추가</b>로 이 지사의 사용인을 넣어 주세요.</div>`;
+  return head+tbl+(isCur?`<div class="mu" style="margin-top:8px">※ 실적은 매니저목표진척에 올린 자료를 코드로 찾아 자동 표시합니다. 자료에 없는 사람은 칸을 눌러 직접 입력할 수 있고(✎ 표시), 지우면 자동값으로 돌아갑니다.</div>`:"");
+}
+
+/* ---- 변경 저장 ---- */
+async function patch(id,f){
+  const r=TT.find(x=>x.id===id);if(!r)return;
+  const {error}=await sb.from("touch_targets").update({...f,updated_at:new Date().toISOString()}).eq("id",id);
+  if(error){toast("저장하지 못했습니다"+(/perf_|column/i.test(error.message||"")?" — "+SQLMSG:""));return false}
+  Object.assign(r,f);render();return true;
+}
+document.addEventListener("change",e=>{
+  const k=e.target.closest("[data-kind]"),v=e.target.closest("[data-rival]");
+  if(k)patch(k.dataset.kind,{kind:k.value,rival:k.value==="타사"?((TT.find(x=>x.id===k.dataset.kind)||{}).rival||""):""});
+  if(v)patch(v.dataset.rival,{rival:v.value});
+});
+$("#selYm").onchange=e=>{ym=e.target.value;render()};
+
+/* ---- 지사 추가 / 삭제 ---- */
+async function addAgency(){
+  const a=($("#newAg").value||"").trim();if(!a)return toast("대리점 지사명을 입력해 주세요");
+  if(agenciesOf().includes(a)){toast("이미 있는 지사입니다");agency=a;render();return}
+  const {data,error}=await sb.from("touch_agencies").insert({center,agency:a,created_by:me}).select().single();
+  if(error)return toast("추가하지 못했습니다 — "+SQLMSG);
+  TA.push(data);toast("지사를 추가했습니다");agency=a;render();
+}
+async function delAgency(b){
+  if(TT.some(r=>r.center===center&&r.agency===agency)){toast("이 지사에 잡은 사용인(지난 달 포함)이 있어 삭제할 수 없습니다. 사용인을 먼저 삭제해 주세요.");return}
+  if(!b.dataset.arm){b.dataset.arm=1;b.textContent="한 번 더 누르면 삭제";return}
+  const {error}=await sb.from("touch_agencies").delete().eq("center",center).eq("agency",agency);
+  if(error)return toast("삭제하지 못했습니다");
+  TA=TA.filter(a=>!(a.center===center&&a.agency===agency));agency=null;toast("지사를 삭제했습니다");render();
+}
+
+/* ---- 사용인 추가 ---- */
+let pick=null,addN=0;
+function openAdd(){
+  pick=null;addN=0;
+  $("#dA").innerHTML=`<button class="xbtn" data-close="A" type="button">✕</button><h3 style="margin:0 0 4px">➕ 사용인 추가 <span class="mu">${esc(agency)} · ${mlabel(ym)}</span></h3>
+  <div class="nf">
+   <label>구분<select id="aK">${CATS.map(([k,l])=>`<option value="${k}" ${cat===k?"selected":""}>${l}</option>`).join("")}</select></label>
+   <label id="aRL" ${cat==="타사"?"":"hidden"}>타사 회사 (고능률 회사)<select id="aR"><option value="">회사 선택</option>${RIVALS.map(x=>`<option>${x}</option>`).join("")}</select></label>
+   <label>사용인 찾기 (이름·코드)<input id="aQ" placeholder="예: 김순자 / 710019624" autocomplete="off"></label>
+   <label style="display:flex;gap:6px;align-items:center;flex-direction:row"><input type="checkbox" id="aAll" style="width:auto"> 다른 지사 사용인도 함께 찾기</label>
+   <div class="res" id="aRes"></div>
+   <details id="aMan"><summary class="mu" style="cursor:pointer">목록에 없으면 직접 입력</summary>
+    <div class="r2" style="margin-top:6px"><label>사용인명<input id="aN"></label><label>사용인코드<input id="aCd" inputmode="numeric"></label></div></details>
+   <div id="aSel" class="mu"></div>
+   <div id="aErr" class="mu" style="color:var(--red)" hidden></div>
+   <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="sbtn" data-close="A">닫기</button><button type="button" class="btnp" id="aSave">추가</button></div>
+  </div>`;
+  $("#ovA").hidden=false;
+  $("#aK").onchange=()=>{$("#aRL").hidden=$("#aK").value!=="타사"};
+  $("#aQ").oninput=aSearch;$("#aAll").onchange=aSearch;
+  $("#aSave").onclick=aSave;
+  aSearch();
+}
+function aSearch(){
+  const toks=$("#aQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean),all=$("#aAll").checked;
+  const have=new Set(TT.filter(r=>r.ym===ym&&r.agency===agency).map(r=>r.code));
+  const hits=people.filter(p=>(all||p.agency===agency)&&toks.every(t=>(p.name+" "+p.code+" "+p.mgr+" "+p.agency).toLowerCase().includes(t))).slice(0,60);
+  $("#aRes").innerHTML=hits.length?hits.map(p=>`<div class="rs ${pick&&pk(pick)===pk(p)?"on":""}" data-pk="${esc(pk(p))}"><b>${esc(p.name)}</b> <span class="mu">${esc(p.code)}</span>${have.has(p.code)?` <span class="tag ok2">이미 추가됨</span>`:""}<small>${esc(p.agency)} · ${esc(p.mgr)}${p.branch?" "+esc(p.branch)+"지점":""}</small></div>`).join(""):`<div class="rs mu">${all?"찾는 사용인이 없습니다.":"이 지사에 등록된 사용인이 없습니다. 이름을 입력하고 「다른 지사 사용인도 함께 찾기」를 켜거나, 아래 「직접 입력」을 이용해 주세요."}</div>`;
+  $("#aRes").querySelectorAll(".rs[data-pk]").forEach(d=>d.onclick=()=>{pick=people.find(p=>pk(p)===d.dataset.pk);$("#aSel").innerHTML=`선택: <b style="color:var(--ink)">${esc(pick.name)}</b> (${esc(pick.code)})`;aSearch()});
+}
+async function aSave(){
+  const er=m=>{$("#aErr").textContent=m;$("#aErr").hidden=false};
+  const kind=$("#aK").value,rival=kind==="타사"?$("#aR").value:"";
+  let p=pick;
+  if(!p){const n=$("#aN").value.trim(),c=$("#aCd").value.trim().replace(/\s/g,"");
+    if(n||c){if(!n||!c)return er("직접 입력은 사용인명과 사용인코드가 꼭 필요합니다.");p={code:c,name:n,branch:"",mgr:""}}}
+  if(!p)return er("추가할 사용인을 목록에서 선택하거나 직접 입력해 주세요.");
+  if(kind==="타사"&&!rival)return er("타사는 KB·DB·삼성·현대 중 회사를 선택해 주세요.");
+  if(TT.some(r=>r.ym===ym&&r.code===p.code&&r.agency===agency))return er("이미 이 지사 "+mlabel(ym)+" 타겟에 있는 사용인입니다.");
+  const row={ym,center,code:p.code,name:p.name,agency,branch:p.branch||"",mgr:p.mgr||"",kind,rival,created_by:me};
+  const {data,error}=await sb.from("touch_targets").insert(row).select().single();
+  if(error)return er("저장하지 못했습니다. "+(/touch_|relation|schema cache|column/i.test(error.message||"")?SQLMSG:"잠시 후 다시 시도해 주세요."));
+  TT.push(data);if(!people.some(x=>x.code===p.code&&x.agency===agency))people.push({...p,agency});
+  addN++;toast(`${p.name} 추가 (${addN}명)`);cat=kind;
+  pick=null;$("#aSel").textContent="";$("#aErr").hidden=true;$("#aQ").value="";["aN","aCd"].forEach(i=>$("#"+i).value="");aSearch();render();$("#aQ").focus();
+}
+
+/* ---- 지난달 대상자 가져오기 ---- */
+$("#carryBtn").onclick=async()=>{
+  const prev=[...new Set(TT.filter(r=>r.center===center).map(r=>r.ym))].filter(y=>y<ym).sort().pop();
+  if(!prev)return toast("가져올 지난 대상자가 없습니다");
+  const have=new Set(TT.filter(r=>r.ym===ym).map(pk));
+  const src=TT.filter(r=>r.ym===prev&&r.center===center&&!have.has(pk(r)));
+  if(!src.length)return toast("가져올 대상자가 없습니다 (이미 모두 있음)");
+  if(!confirm(`${mlabel(prev)} ${center} 센터장 대상자 ${src.length}명을 ${mlabel(ym)} 대상자로 가져옵니다.\n구분(신규/당사/타사)과 타사 회사도 그대로 복사됩니다. 직접 입력한 실적은 가져오지 않습니다. 계속할까요?`))return;
+  const rows=src.map(r=>({ym,center:r.center,code:r.code,name:r.name,agency:r.agency,branch:r.branch,mgr:r.mgr,kind:r.kind,rival:r.rival,created_by:me}));
+  const {data,error}=await sb.from("touch_targets").insert(rows).select();
+  if(error)return toast("가져오지 못했습니다");
+  TT=TT.concat(data);toast(`${data.length}명을 가져왔습니다`);render();
+};
+
+/* ---- 클릭 ---- */
+document.addEventListener("click",async e=>{
+  const t=e.target;
+  const dl=t.closest("[data-del]");
+  if(dl){if(!dl.dataset.arm){dl.dataset.arm=1;dl.textContent="한 번 더 누르면 삭제";return}
+    const {error}=await sb.from("touch_targets").delete().eq("id",dl.dataset.del);
+    if(error)return toast("삭제하지 못했습니다");
+    TT=TT.filter(r=>r.id!==dl.dataset.del);toast("타겟에서 뺐습니다 (터치노트 기록은 남아 있습니다)");render();return}
+  if(t.closest("[data-delag]")){delAgency(t.closest("[data-delag]"));return}
+  if(t.closest("[data-addag]")){addAgency();return}
+  if(t.closest("[data-add]")){openAdd();return}
+  if(t.closest("[data-back]")){agency=null;render();return}
+  const c=t.closest("[data-c]");if(c){center=c.dataset.c;agency=null;render();return}
+  const ag=t.closest("[data-ag]");if(ag){agency=ag.dataset.ag;render();window.scrollTo(0,0);return}
+  const ct=t.closest("[data-cat]");if(ct){cat=ct.dataset.cat;render();return}
+  const ovc=t.closest("[data-ov]");if(ovc){
+    const [id,f]=ovc.dataset.ov.split("|"),r=TT.find(x=>x.id===id);if(!r)return;const x=val(r,f);
+    const lab={m2:hl(2)+"월 실적",m1:hl(1)+"월 실적",cur:(+curYM.slice(4,6))+"월 당사 실적"}[f];
+    const raw=prompt(`${r.name} ${lab} (원)\n비우면 자동값(올려 둔 자료)을 사용합니다.`,x&&x.man?String(x.v):"");
+    if(raw===null)return;const s=raw.replace(/[,\s원]/g,"");if(s!==""&&isNaN(+s))return toast("숫자만 입력해 주세요");
+    patch(id,{[{m2:"perf_m2",m1:"perf_m1",cur:"perf_cur"}[f]]:s===""?null:Math.round(+s)});return}
+  const nb=t.closest("[data-note]");if(nb){const r=TT.find(x=>x.id===nb.dataset.note);if(r)openNotes(r);return}
+  const xc=t.closest("[data-close]");if(xc){$("#ov"+xc.dataset.close).hidden=true;if(xc.dataset.close==="N")render();return}
+  if(t.classList&&t.classList.contains("ov")){t.hidden=true;render();return}
+  const ed=t.closest("[data-ne]"),dx=t.closest("[data-nx]");
+  if(ed){const n=cur.list.find(x=>x.id===ed.dataset.ne);if(!n)return;editId=n.id;$("#nDate").value=n.note_date;$("#nMethod").value=n.method;$("#nNote").value=n.note;$("#nSave").textContent="수정 저장";$("#nCancel").hidden=false;$("#nNote").focus()}
+  if(dx){if(!dx.dataset.arm){dx.dataset.arm=1;dx.textContent="한 번 더 누르면 삭제";return}
+    const {error}=await sb.from("touch_notes").delete().eq("id",dx.dataset.nx);if(error)toast("삭제하지 못했습니다");else{toast("삭제했습니다");noteReload()}}
+});
+
+/* ---- 터치노트 (사용인 코드 기준으로 계속 쌓임) ---- */
+let cur=null,editId=null;
+function openNotes(r){
+  cur={code:r.code,name:r.name,agency:r.agency,center:r.center,list:[]};editId=null;
+  $("#dN").innerHTML=`<button class="xbtn" data-close="N" type="button">✕</button><h3 style="margin:0;font-size:18px">🤝 ${esc(r.name)} 터치노트</h3><div class="mu" style="margin-bottom:8px">${esc(r.agency)} · ${esc(catName(r.kind))}${r.rival?" ("+esc(r.rival)+")":""} · ${esc(r.center)} 센터장</div>
+   <form class="nf" id="nf" novalidate><div class="r2"><label>일자<input type="date" id="nDate" value="${today()}"></label><label>방식<select id="nMethod">${METHODS.map(m=>`<option>${m}</option>`).join("")}</select></label></div>
+   <label>작성자<input id="nBy" readonly value="${esc(me)}" style="background:#f3f2ef"></label>
+   <label>내용<textarea id="nNote" placeholder="만난 내용, 반응, 다음 약속 등을 적어 주세요."></textarea></label>
+   <div id="nErr" class="mu" style="color:var(--red)" hidden></div>
+   <div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="sbtn" id="nCancel" hidden>수정 취소</button><button type="submit" class="btnp" id="nSave">저장</button></div></form>
+   <b style="display:block;margin-top:12px">이전 터치 기록</b><div class="nh" id="nhist"><div class="mu">불러오는 중…</div></div>`;
+  $("#ovN").hidden=false;
+  $("#nf").onsubmit=noteSave;
+  $("#nCancel").onclick=()=>{editId=null;$("#nNote").value="";$("#nDate").value=today();$("#nSave").textContent="저장";$("#nCancel").hidden=true};
+  noteReload();
+}
+async function noteReload(){
+  const {data,error}=await sb.from("touch_notes").select("*").eq("code",cur.code).order("note_date",{ascending:false}).order("created_at",{ascending:false});
+  const el=$("#nhist");if(!el)return;
+  if(error){el.innerHTML=`<div class="mu">기록을 불러오지 못했습니다. ${SQLMSG}</div>`;return}
+  cur.list=data;notes.set(cur.code,data);
+  el.innerHTML=data.length?data.map(n=>`<div class="it"><div class="mt"><b style="color:var(--ink)">${n.note_date}</b><span>${esc(n.method)}</span><span>작성자 <b style="color:var(--ink)">${esc(n.written_by||"미상")}</b></span>${n.center&&n.center!==cur.center?`<span>${esc(n.center)} 센터장 대상 때</span>`:""}${n.written_by===me?`<button type="button" class="sbtn" data-ne="${n.id}">수정</button><button type="button" class="sbtn d" data-nx="${n.id}">삭제</button>`:""}</div><p>${esc(n.note)}</p></div>`).join(""):`<div class="mu">아직 기록이 없습니다.</div>`;
+}
+async function noteSave(e){
+  e.preventDefault();
+  const note=$("#nNote").value.trim(),date=$("#nDate").value,er=m=>{$("#nErr").textContent=m;$("#nErr").hidden=false};
+  if(!date)return er("일자를 입력해 주세요.");if(!note)return er("내용을 적어 주세요.");
+  const row={note_date:date,method:$("#nMethod").value,note,updated_at:new Date().toISOString()};
+  let r;
+  if(editId)r=await sb.from("touch_notes").update(row).eq("id",editId);
+  else r=await sb.from("touch_notes").insert({...row,code:cur.code,name:cur.name,agency:cur.agency,center:cur.center,written_by:me});
+  if(r.error)return er("저장하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+  toast(editId?"수정했습니다":"터치노트를 저장했습니다");
+  editId=null;$("#nNote").value="";$("#nSave").textContent="저장";$("#nCancel").hidden=true;$("#nErr").hidden=true;await noteReload();
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("#ovN").hidden){$("#ovN").hidden=true;render()}else $("#ovA").hidden=true}});
+
+(async()=>{
+  if(!window.supabase){$("#notice").hidden=false;$("#notice").textContent="서버 연결 라이브러리를 불러오지 못했습니다.";return}
+  sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+  const {data}=await sb.auth.getSession();
+  if(!data.session){location.replace("index.html");return}
+  me=NAME_BY_EMAIL[data.session.user.email]||data.session.user.email;
+  if(CENTERS.includes(me))center=me;
+  await load();
+})();
+</script>
+</body>
+</html>
